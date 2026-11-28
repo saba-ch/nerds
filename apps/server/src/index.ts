@@ -2,14 +2,15 @@ import { serve } from "@hono/node-server";
 import { app } from "./app";
 import { pool } from "./db";
 import { env } from "./env";
+import { logger } from "./logger";
 
 try {
   const client = await pool.connect();
   client.release();
 } catch (error) {
-  console.error(
+  logger.fatal(
+    { err: error },
     "Cannot connect to the database. Is Postgres running (pnpm db:up) and is DATABASE_URL right?",
-    error,
   );
   process.exit(1);
 }
@@ -17,12 +18,13 @@ try {
 const server = serve(
   { fetch: app.fetch, hostname: env.HOST, port: env.PORT },
   (info) => {
-    console.log(`server listening on http://${info.address}:${info.port}`);
+    logger.info({ host: info.address, port: info.port }, "server listening");
   },
 );
 
 // Graceful shutdown: stop taking requests, let in-flight ones finish, close the pool, exit.
 function shutdown() {
+  logger.info("shutting down");
   server.close(() => {
     pool.end().finally(() => process.exit(0));
   });

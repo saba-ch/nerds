@@ -25,6 +25,10 @@ pnpm dev          # start Postgres and every app; the server is on http://localh
 
 Every setting the server reads is declared in `apps/server/src/env.ts` and documented in `.env.example`. The server checks them all when it starts; if any is missing or wrong it lists them and exits. Nothing else in the server reads `process.env`.
 
+## Logs
+
+The server logs through Pino to stdout: readable lines in development, one JSON object per line when `NODE_ENV=production`, nothing under test. Each request gets an id (returned as `X-Request-Id`) and one log line.
+
 ## Development and production
 
 In development the server runs through tsx in watch mode. For production, `pnpm build` bundles it with esbuild into one file and `pnpm start` runs that file with plain Node. Both resolve imports the same way, so imports are written without file extensions or `/index`.
