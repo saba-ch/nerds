@@ -3,6 +3,7 @@
 A pnpm workspace.
 
 - `apps/server`: the backend. Hono on Node, with Drizzle on Postgres. `GET /health` says the server is up. When it starts, the server connects to Postgres once and refuses to start if it cannot. Better Auth serves email and password sign-up, sign-in, sign-out and session under `/api/auth`.
+- `apps/web`: the web app. Vite and React, TanStack Router with file-based routes in `src/routes`, Tailwind CSS and shadcn/ui (Base UI, the `nova` preset). Components added with `pnpm dlx shadcn@4.23.1 add <name>` land in `src/components/ui`.
 - `compose.yaml`: Postgres for development, with its data in a named volume.
 
 ## Requirements
@@ -18,7 +19,7 @@ pnpm install
 cp .env.example .env   # then set BETTER_AUTH_SECRET in it: openssl rand -base64 32
 pnpm db:up        # start Postgres and wait until it is healthy
 pnpm db:migrate   # apply the migrations in apps/server/drizzle
-pnpm dev          # start Postgres and every app; the server is on http://localhost:3000
+pnpm dev          # start Postgres and every app; the server is on http://localhost:3000, the web app on http://localhost:5173
 ```
 
 ## Settings
