@@ -2,7 +2,7 @@
 
 A pnpm workspace.
 
-- `apps/server`: the backend. So far it holds the settings module (`src/env.ts`) and the database connection (Drizzle on Postgres).
+- `apps/server`: the backend. Hono on Node, with Drizzle on Postgres. `GET /health` says the server is up. When it starts, the server connects to Postgres once and refuses to start if it cannot.
 - `compose.yaml`: Postgres for development, with its data in a named volume.
 
 ## Requirements
@@ -18,11 +18,16 @@ pnpm install
 cp .env.example .env
 pnpm db:up        # start Postgres and wait until it is healthy
 pnpm db:migrate   # apply the migrations in apps/server/drizzle
+pnpm dev          # start Postgres and every app; the server is on http://localhost:3000
 ```
 
 ## Settings
 
 Every setting the server reads is declared in `apps/server/src/env.ts` and documented in `.env.example`. The server checks them all when it starts; if any is missing or wrong it lists them and exits. Nothing else in the server reads `process.env`.
+
+## Development and production
+
+In development the server runs through tsx in watch mode. For production, `pnpm build` bundles it with esbuild into one file and `pnpm start` runs that file with plain Node. Both resolve imports the same way, so imports are written without file extensions or `/index`.
 
 ## Commands
 
@@ -31,6 +36,8 @@ pnpm lint          # Biome: lint, format and import order, no changes written
 pnpm format        # the same, fixing what it can
 pnpm typecheck     # typecheck every app
 pnpm test          # run every app's tests
+pnpm build         # bundle the server into apps/server/dist (esbuild)
+pnpm start         # run that build with Node; this is the production path
 pnpm db:generate   # write a migration from changes in apps/server/src/db/schema.ts
 pnpm db:down       # stop Postgres (the data volume stays)
 ```
