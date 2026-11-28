@@ -21,6 +21,8 @@ pnpm db:migrate   # apply the migrations in apps/server/drizzle
 pnpm dev          # start Postgres and every app; the server is on http://localhost:3000
 ```
 
+The server checks its settings when it starts. If one is missing or wrong it prints which and exits.
+
 ## Commands
 
 ```sh
