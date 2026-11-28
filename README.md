@@ -2,7 +2,7 @@
 
 A pnpm workspace.
 
-- `apps/server`: the backend. Hono on Node, with Drizzle on Postgres. `GET /health` says the server is up. When it starts, the server connects to Postgres once and refuses to start if it cannot.
+- `apps/server`: the backend. Hono on Node, with Drizzle on Postgres. `GET /health` says the server is up. When it starts, the server connects to Postgres once and refuses to start if it cannot. Better Auth serves email and password sign-up, sign-in, sign-out and session under `/api/auth`.
 - `compose.yaml`: Postgres for development, with its data in a named volume.
 
 ## Requirements
@@ -15,7 +15,7 @@ A pnpm workspace.
 
 ```sh
 pnpm install
-cp .env.example .env
+cp .env.example .env   # then set BETTER_AUTH_SECRET in it: openssl rand -base64 32
 pnpm db:up        # start Postgres and wait until it is healthy
 pnpm db:migrate   # apply the migrations in apps/server/drizzle
 pnpm dev          # start Postgres and every app; the server is on http://localhost:3000
@@ -43,5 +43,6 @@ pnpm test          # run every app's tests
 pnpm build         # bundle the server into apps/server/dist (esbuild)
 pnpm start         # run that build with Node; this is the production path
 pnpm db:generate   # write a migration from changes in apps/server/src/db/schema.ts
+pnpm --filter @nerds/server auth:generate   # rewrite Better Auth's tables in src/db/auth-schema.ts after changing its config
 pnpm db:down       # stop Postgres (the data volume stays)
 ```

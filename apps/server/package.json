@@ -6,13 +6,16 @@
     "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
     "build": "esbuild src/index.ts --bundle --platform=node --format=esm --packages=external --target=node26 --sourcemap --outfile=dist/index.js",
     "start": "node --env-file-if-exists=../../.env --enable-source-maps dist/index.js",
+    "auth:generate": "pnpm --env-file ../../.env dlx auth@1.7.28 generate --config src/auth.ts --output src/db/auth-schema.ts -y && biome check --write src/db/auth-schema.ts",
     "db:generate": "pnpm --env-file ../../.env exec drizzle-kit generate",
     "db:migrate": "pnpm --env-file ../../.env exec drizzle-kit migrate",
     "typecheck": "tsc --noEmit",
     "test": "pnpm --env-file ../../.env exec vitest run"
   },
   "dependencies": {
+    "@better-auth/drizzle-adapter": "1.7.28",
     "@hono/node-server": "2.1.11",
+    "better-auth": "1.7.28",
     "drizzle-orm": "1.0.0-rc.6",
     "hono": "4.13.23",
     "pg": "8.23.1",

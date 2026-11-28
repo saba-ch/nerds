@@ -13,6 +13,11 @@ const schema = z.object({
     protocol: /^postgres(ql)?$/,
     error: "must be set to a postgres:// URL",
   }),
+  BETTER_AUTH_SECRET: z
+    .string("must be set (at least 32 characters)")
+    .min(32, "must be at least 32 characters"),
+  BETTER_AUTH_URL: z.httpUrl().default("http://localhost:3000"),
+  WEB_ORIGIN: z.httpUrl().default("http://localhost:5173"),
 });
 
 const parsed = schema.safeParse(process.env);
