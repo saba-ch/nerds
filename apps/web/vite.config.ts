@@ -13,5 +13,6 @@ export default defineConfig({
   resolve: {
     alias: { "@": new URL("./src", import.meta.url).pathname },
   },
+  envDir: "../..",
   server: { port: 5173, strictPort: true },
 });
