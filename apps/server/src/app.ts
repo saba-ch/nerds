@@ -18,3 +18,5 @@ export const app = new Hono()
   .use("/api/*", cors({ origin: env.WEB_ORIGIN, credentials: true }))
   .all("/api/auth/*", (c) => auth.handler(c.req.raw))
   .route("/health", health);
+
+export type AppType = typeof app;
