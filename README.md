@@ -2,7 +2,7 @@
 
 A pnpm workspace.
 
-- `apps/server`: the backend. So far it holds the database connection (Drizzle on Postgres).
+- `apps/server`: the backend. Hono on Node, with Drizzle on Postgres. `GET /health` checks the database.
 - `compose.yaml`: Postgres for development, with its data in a named volume.
 
 ## Requirements
@@ -18,6 +18,7 @@ pnpm install
 cp .env.example .env
 pnpm db:up        # start Postgres and wait until it is healthy
 pnpm db:migrate   # apply the migrations in apps/server/drizzle
+pnpm dev          # start Postgres and every app; the server is on http://localhost:3000
 ```
 
 ## Commands
