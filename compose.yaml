@@ -1,0 +1,22 @@
+name: nerds
+
+services:
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_USER: nerds
+      POSTGRES_PASSWORD: nerds
+      POSTGRES_DB: nerds
+    ports:
+      # Reachable from this machine only.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nerds -d nerds"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  postgres-data:

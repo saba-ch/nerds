@@ -1,18 +1,32 @@
 # nerds
 
-A pnpm workspace. Apps live in `apps/` (none yet).
+A pnpm workspace.
+
+- `apps/server`: the backend. So far it holds the database connection (Drizzle on Postgres).
+- `compose.yaml`: Postgres for development, with its data in a named volume.
 
 ## Requirements
 
 - Node 26
 - pnpm 12
+- Docker
+
+## Setup
+
+```sh
+pnpm install
+cp .env.example .env
+pnpm db:up        # start Postgres and wait until it is healthy
+pnpm db:migrate   # apply the migrations in apps/server/drizzle
+```
 
 ## Commands
 
 ```sh
-pnpm install
-pnpm lint        # Biome: lint, format and import order, no changes written
-pnpm format      # the same, fixing what it can
-pnpm typecheck   # typecheck every app
-pnpm test        # run every app's tests
+pnpm lint          # Biome: lint, format and import order, no changes written
+pnpm format        # the same, fixing what it can
+pnpm typecheck     # typecheck every app
+pnpm test          # run every app's tests (needs Postgres running)
+pnpm db:generate   # write a migration from changes in apps/server/src/db/schema.ts
+pnpm db:down       # stop Postgres (the data volume stays)
 ```
