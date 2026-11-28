@@ -3,3 +3,5 @@ packages:
 permissions:
   drizzle-kit:
     skills: false
+allowBuilds:
+  esbuild: true
