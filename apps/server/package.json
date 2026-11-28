@@ -3,13 +3,19 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "db:generate": "pnpm --env-file ../../.env exec drizzle-kit generate",
+    "db:migrate": "pnpm --env-file ../../.env exec drizzle-kit migrate",
     "typecheck": "tsc --noEmit",
     "test": "pnpm --env-file ../../.env exec vitest run"
   },
   "dependencies": {
+    "drizzle-orm": "1.0.0-rc.6",
+    "pg": "8.23.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@types/pg": "8.23.1",
+    "drizzle-kit": "1.0.0-rc.6",
     "vitest": "5.1.2"
   }
 }
