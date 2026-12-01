@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { ChevronRight, Folder, LogOut } from "lucide-react";
 import { signOut, useSession } from "@/auth";
-import { NewChannelDialog } from "@/components/new-channel-dialog";
+import { NewChannelDialog } from "@/components/channels/new-channel-dialog";
 import {
   Collapsible,
   CollapsibleContent,

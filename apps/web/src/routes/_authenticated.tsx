@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { getSession } from "@/auth";
-import { ChannelSidebar } from "@/components/channel-sidebar";
+import { ChannelSidebar } from "@/components/channels/channel-sidebar";
 import {
   SidebarInset,
   SidebarProvider,

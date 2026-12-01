@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Orb } from "@/components/orb";
+import { Orb } from "@/components/chat/orb";
 import {
   Empty,
   EmptyDescription,
