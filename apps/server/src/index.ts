@@ -1,5 +1,6 @@
 import { serve } from "@hono/node-server";
 import { app } from "./app";
+import { backend, team } from "./board";
 import { pool } from "./db";
 import { env } from "./env";
 import { logger } from "./logger";
@@ -15,6 +16,8 @@ try {
   process.exit(1);
 }
 
+await team.createChannel("general");
+
 const server = serve(
   { fetch: app.fetch, hostname: env.HOST, port: env.PORT },
   (info) => {
@@ -22,12 +25,19 @@ const server = serve(
   },
 );
 
-// Graceful shutdown: stop taking requests, let in-flight ones finish, close the pool, exit.
+// Graceful shutdown: stop taking requests, let in-flight ones finish, stop the board's timers, close the pool, exit.
+// The board's event streams never finish on their own, so what is still open after a second is cut.
 function shutdown() {
   logger.info("shutting down");
   server.close(() => {
-    pool.end().finally(() => process.exit(0));
+    backend
+      .close()
+      .then(() => pool.end())
+      .finally(() => process.exit(0));
   });
+  setTimeout(() => {
+    if ("closeAllConnections" in server) server.closeAllConnections();
+  }, 1000).unref();
 }
 process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);

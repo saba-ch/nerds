@@ -18,6 +18,7 @@ const schema = z.object({
     .min(32, "must be at least 32 characters"),
   BETTER_AUTH_URL: z.httpUrl().default("http://localhost:3000"),
   WEB_ORIGIN: z.httpUrl().default("http://localhost:5173"),
+  BOARD_FILES_DIR: z.string().min(1).default("data/board-files"),
 });
 
 const parsed = schema.safeParse(process.env);
