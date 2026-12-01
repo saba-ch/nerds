@@ -1,5 +1,6 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { username } from "better-auth/plugins";
 import { db } from "./db";
 import * as schema from "./db/schema";
@@ -12,7 +13,21 @@ export const auth = betterAuth({
   trustedOrigins: [env.WEB_ORIGIN],
   database: drizzleAdapter(db, { provider: "pg", schema }),
   emailAndPassword: { enabled: true },
-  plugins: [username()],
+  plugins: [username({ immutableUsername: true })],
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === "/sign-up/email" && !ctx.body?.username) {
+        throw new APIError("BAD_REQUEST", {
+          message: "Username is required",
+        });
+      }
+      if (ctx.path === "/update-user" && ctx.body?.username === null) {
+        throw new APIError("BAD_REQUEST", {
+          message: "Username cannot be removed",
+        });
+      }
+    }),
+  },
   logger: {
     log: (level, message, ...args) => {
       logger[level]({ source: "better-auth", args }, message);

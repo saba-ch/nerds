@@ -62,7 +62,13 @@ function SignUp() {
             noValidate
             onSubmit={handleSubmit(async (values) => {
               const { error } = await signUp.email(values);
-              if (error) return setError("root", { message: error.message });
+              if (error)
+                return setError(
+                  error.code === "USERNAME_IS_ALREADY_TAKEN"
+                    ? "username"
+                    : "root",
+                  { message: error.message },
+                );
               await navigate({ to: "/" });
             })}
           >
