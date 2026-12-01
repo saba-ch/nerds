@@ -12,7 +12,7 @@
     "start": "node --env-file-if-exists=../../.env --enable-source-maps dist/index.js",
     "auth:generate": "pnpm --env-file ../../.env dlx auth@1.7.28 generate --config src/lib/auth.ts --output src/lib/db/auth-schema.ts -y && biome check --write src/lib/db/auth-schema.ts",
     "db:generate": "pnpm --env-file ../../.env exec drizzle-kit generate",
-    "db:migrate": "pnpm --env-file ../../.env exec drizzle-kit migrate",
+    "db:migrate": "pnpm --env-file ../../.env exec drizzle-kit migrate && pnpm --env-file ../../.env exec bootstrap",
     "typecheck": "tsc --noEmit",
     "test": "pnpm workflow:build && pnpm --env-file ../../.env exec vitest run"
   },
