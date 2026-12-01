@@ -46,6 +46,16 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --color-orb-1: var(--orb-1);
+  --color-orb-2: var(--orb-2);
+  --color-orb-3: var(--orb-3);
+  --animate-orb: orb 16s linear infinite;
+
+  @keyframes orb {
+    to {
+      rotate: 360deg;
+    }
+  }
 }
 
 :root {
@@ -81,6 +91,9 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --orb-1: oklch(0.7 0.18 300);
+  --orb-2: oklch(0.8 0.13 195);
+  --orb-3: oklch(0.86 0.14 85);
 }
 
 .dark {
