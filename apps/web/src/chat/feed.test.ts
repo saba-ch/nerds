@@ -1,0 +1,84 @@
+import type { MessageView, ThreadsPage } from "@vercel/board";
+import { expect, test } from "vitest";
+import { foldChannel, foldMessage } from "./feed";
+
+const message = (id: string, version: number, text: string) =>
+  ({ id, version, text, channel: "general", thread: `t${id}` }) as MessageView;
+
+const page = (
+  older: string | null,
+  ...messages: MessageView[]
+): ThreadsPage => ({
+  threads: messages.map((message) => ({ message, replies: 0, last: null })),
+  cursor: "9",
+  older,
+});
+
+const texts = (posts: { pages: ThreadsPage[] } | undefined) =>
+  posts?.pages.map((page) => page.threads.map((thread) => thread.message.text));
+
+const posts = {
+  pages: [
+    page("3.3", message("3", 3, "three"), message("4", 4, "four")),
+    page(null, message("1", 1, "one"), message("2", 2, "two")),
+  ],
+  pageParams: [undefined, "3.3"],
+};
+
+test("a new post goes to the end of the latest page", () => {
+  const next = foldMessage(posts, "message.posted", message("5", 5, "five"));
+  expect(texts(next)).toEqual([
+    ["three", "four", "five"],
+    ["one", "two"],
+  ]);
+});
+
+test("a post that is already held is not added again", () => {
+  expect(foldMessage(posts, "message.posted", message("4", 4, "four"))).toBe(
+    posts,
+  );
+});
+
+test("a higher version replaces the held message in place", () => {
+  const next = foldMessage(posts, "message.edited", message("2", 7, "two!"));
+  expect(texts(next)).toEqual([
+    ["three", "four"],
+    ["one", "two!"],
+  ]);
+});
+
+test("a lower version never replaces a higher one", () => {
+  const edited = foldMessage(posts, "message.edited", message("2", 7, "two!"));
+  expect(foldMessage(edited, "message.posted", message("2", 2, "two"))).toBe(
+    edited,
+  );
+});
+
+test("a change to a message that is not loaded is not added", () => {
+  expect(foldMessage(posts, "message.edited", message("0", 8, "zero!"))).toBe(
+    posts,
+  );
+});
+
+test("a channel that is not loaded stores nothing", () => {
+  expect(
+    foldMessage(undefined, "message.posted", message("5", 5, "five")),
+  ).toBeUndefined();
+});
+
+const channels = {
+  channels: [{ path: "general" }],
+  cursor: "9",
+  next: null,
+};
+
+test("a created channel is added to the list", () => {
+  expect(foldChannel(channels, "clients/acme")?.channels).toEqual([
+    { path: "general" },
+    { path: "clients/acme" },
+  ]);
+});
+
+test("a channel already in the list is not added again", () => {
+  expect(foldChannel(channels, "general")).toBe(channels);
+});

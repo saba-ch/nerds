@@ -1,0 +1,56 @@
+import { useMutation } from "@tanstack/react-query";
+import { ArrowUp } from "lucide-react";
+import { type FormEvent, useRef, useState } from "react";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupTextarea,
+} from "@/components/ui/input-group";
+import { createPostMutation } from "@/queries/board";
+
+export function Composer({ channel }: { channel: string }) {
+  const [text, setText] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
+  const { mutate } = useMutation(createPostMutation(channel));
+  const canSend = text.trim().length > 0;
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!canSend) return;
+    mutate({ id: crypto.randomUUID(), channel, text: text.trim() });
+    setText("");
+  }
+
+  return (
+    <form ref={formRef} onSubmit={onSubmit}>
+      <InputGroup>
+        <InputGroupTextarea
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder="Message"
+          aria-label="Message"
+          maxLength={10000}
+          className="max-h-48 p-3"
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+              event.preventDefault();
+              formRef.current?.requestSubmit();
+            }
+          }}
+        />
+        <InputGroupAddon align="block-end">
+          <InputGroupButton
+            type="submit"
+            size="icon-sm"
+            variant="default"
+            className="ml-auto rounded-full"
+            aria-label="Send"
+          >
+            <ArrowUp />
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    </form>
+  );
+}
