@@ -19,6 +19,7 @@ const schema = z.object({
   BETTER_AUTH_URL: z.httpUrl().default("http://localhost:3000"),
   WEB_ORIGIN: z.httpUrl().default("http://localhost:5173"),
   BOARD_FILES_DIR: z.string().min(1).default("data/board-files"),
+  AI_GATEWAY_API_KEY: z.string("must be set (a Vercel AI Gateway key)").min(1),
   WORKFLOW_POSTGRES_JOB_LOCK_STALE_SECONDS: z.coerce
     .number()
     .int()
