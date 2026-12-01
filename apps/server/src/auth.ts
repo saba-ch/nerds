@@ -16,14 +16,21 @@ export const auth = betterAuth({
   plugins: [username({ immutableUsername: true })],
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
-      if (ctx.path === "/sign-up/email" && !ctx.body?.username) {
+      if (
+        ctx.path === "/sign-up/email" &&
+        (typeof ctx.body?.username !== "string" || !ctx.body.username)
+      ) {
         throw new APIError("BAD_REQUEST", {
           message: "Username is required",
         });
       }
-      if (ctx.path === "/update-user" && ctx.body?.username === null) {
+      if (
+        ctx.path === "/update-user" &&
+        ctx.body?.username !== undefined &&
+        typeof ctx.body.username !== "string"
+      ) {
         throw new APIError("BAD_REQUEST", {
-          message: "Username cannot be removed",
+          message: "Username must be a string",
         });
       }
     }),
