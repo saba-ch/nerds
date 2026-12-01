@@ -77,13 +77,15 @@ export function NewChannelDialog() {
               reset();
               await navigate({ to: "/c/$", params: { _splat: channel.path } });
             } catch (error) {
-              const refused = refusal.safeParse(
-                isHTTPError(error) ? error.data : undefined,
-              );
+              if (isHTTPError(error)) {
+                const refused = refusal.safeParse(error.data);
+                if (refused.success)
+                  return setError("path", {
+                    message: refused.data.error.message,
+                  });
+              }
               setError("path", {
-                message: refused.success
-                  ? refused.data.error.message
-                  : "Could not create the channel. Try again.",
+                message: "Could not create the channel. Try again.",
               });
             }
           })}
