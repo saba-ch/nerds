@@ -52,6 +52,18 @@ export const foldMessage = (
   };
 };
 
+export const takeMessage = async (
+  client: QueryClient,
+  type: BoardEventView["type"],
+  message: MessageView,
+) => {
+  const { queryKey } = postsQuery(message.channel);
+  const fetching = client.isFetching({ queryKey }) > 0;
+  if (fetching) await client.cancelQueries({ queryKey });
+  client.setQueryData(queryKey, (posts) => foldMessage(posts, type, message));
+  if (fetching) client.invalidateQueries({ queryKey });
+};
+
 export const openFeed = (client: QueryClient, after: string) => {
   const feed = new EventSource(`${boardUrl}events?all=true&after=${after}`, {
     withCredentials: true,
@@ -71,11 +83,7 @@ export const openFeed = (client: QueryClient, after: string) => {
       client.setQueryData(channelsQuery.queryKey, (channels) =>
         foldChannel(channels, event.payload.channel),
       );
-    const { message } = event;
-    if (message)
-      client.setQueryData(postsQuery(message.channel).queryKey, (posts) =>
-        foldMessage(posts, event.type, message),
-      );
+    if (event.message) takeMessage(client, event.type, event.message);
   });
   return feed;
 };

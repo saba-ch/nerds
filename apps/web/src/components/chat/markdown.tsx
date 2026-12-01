@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { defaultRehypePlugins, type ExtraProps, Streamdown } from "streamdown";
+import { defaultRehypePlugins, Streamdown } from "streamdown";
 import {
   CodeBlock,
   CodeBlockActions,
@@ -38,33 +38,32 @@ function MarkdownCodeBlock({
   );
 }
 
-function MarkdownCode({
-  node,
-  className,
-  children,
-  ...props
-}: ComponentProps<"code"> & ExtraProps) {
-  if (!("data-block" in props))
-    return (
-      <code
-        className="rounded-sm bg-current/10 px-1 py-0.5 font-mono text-[0.9em]"
-        {...props}
-      >
-        {children}
-      </code>
-    );
+function InlineCode({ children }: ComponentProps<"code">) {
+  return (
+    <code className="rounded-sm bg-current/10 px-1 py-0.5 font-mono text-[0.9em]">
+      {children}
+    </code>
+  );
+}
 
+function FencedCode({ className, children }: ComponentProps<"code">) {
+  const code = children as string;
+  if (!className) return <MarkdownCodeBlock code={code} language="" />;
   return (
     <MarkdownCodeBlock
-      code={typeof children === "string" ? children : ""}
-      language={/language-(\S+)/.exec(className ?? "")?.[1] ?? ""}
+      code={code}
+      language={className.replace("language-", "")}
     />
   );
 }
 
-const components = { code: MarkdownCode };
-const { raw, ...withoutRawHtml } = defaultRehypePlugins;
-const rehypePlugins = Object.values(withoutRawHtml);
+const components = { inlineCode: InlineCode, code: FencedCode };
+const rehypePlugins = [
+  // biome-ignore lint/style/noNonNullAssertion: Streamdown types its named plugins as a record
+  defaultRehypePlugins.sanitize!,
+  // biome-ignore lint/style/noNonNullAssertion: Streamdown types its named plugins as a record
+  defaultRehypePlugins.harden!,
+];
 
 export function Markdown({ children }: { children: string }) {
   return (

@@ -30,7 +30,12 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller";
-import { createPostMutation, meQuery, postsQuery } from "@/queries/board";
+import {
+  channelsQuery,
+  createPostMutation,
+  meQuery,
+  postsQuery,
+} from "@/queries/board";
 
 const dateTime = new Intl.DateTimeFormat(undefined, {
   dateStyle: "medium",
@@ -42,8 +47,9 @@ const ownBubble =
 
 export function MessageList({ channel }: { channel: string }) {
   const { data: me } = useQuery(meQuery);
+  const { isSuccess: feedHasCursor } = useQuery(channelsQuery);
   const { data, hasNextPage, isFetchingNextPage, fetchNextPage } =
-    useInfiniteQuery(postsQuery(channel));
+    useInfiniteQuery({ ...postsQuery(channel), enabled: feedHasCursor });
   const createPost = createPostMutation(channel);
   const { mutate } = useMutation(createPost);
   const sends = useMutationState({
@@ -62,9 +68,25 @@ export function MessageList({ channel }: { channel: string }) {
   const landed = new Set(posts.map((post) => post.thread));
   const unsent = [
     ...new Map(sends.map((send) => [send.post.id, send])).values(),
-  ].filter((send) => !landed.has(send.post.id));
+  ].filter((send) => send.status !== "success" && !landed.has(send.post.id));
+  const rows = [
+    ...posts.map((post) => ({
+      id: post.thread,
+      text: post.text,
+      at: post.createdAt,
+      own: post.by.actor === me.actor,
+      failed: false,
+    })),
+    ...unsent.map(({ status, post }) => ({
+      id: post.id,
+      text: post.text,
+      at: undefined,
+      own: true,
+      failed: status === "error",
+    })),
+  ];
 
-  if (posts.length === 0 && unsent.length === 0)
+  if (rows.length === 0)
     return (
       <Empty>
         <EmptyHeader>
@@ -93,30 +115,43 @@ export function MessageList({ channel }: { channel: string }) {
                 </Button>
               </MessageScrollerItem>
             )}
-            {posts.map((post, index) => (
-              <Fragment key={post.thread}>
-                {(index > 0 || !hasNextPage) &&
-                  startsNewStretch(
-                    posts[index - 1]?.createdAt,
-                    post.createdAt,
-                  ) && (
+            {rows.map((row, index) => (
+              <Fragment key={row.id}>
+                {row.at &&
+                  (index > 0 || !hasNextPage) &&
+                  startsNewStretch(rows[index - 1]?.at, row.at) && (
                     <MessageScrollerItem className="py-2">
                       <Marker variant="separator">
                         <MarkerContent>
-                          {dateTime.format(new Date(post.createdAt))}
+                          {dateTime.format(new Date(row.at))}
                         </MarkerContent>
                       </Marker>
                     </MessageScrollerItem>
                   )}
-                <MessageScrollerItem messageId={post.thread}>
-                  {post.by.actor === me.actor ? (
+                <MessageScrollerItem messageId={row.id} scrollAnchor={row.own}>
+                  {row.own ? (
                     <Message align="end">
                       <MessageContent>
                         <Bubble align="end">
                           <BubbleContent className={ownBubble}>
-                            <Markdown>{post.text}</Markdown>
+                            <Markdown>{row.text}</Markdown>
                           </BubbleContent>
                         </Bubble>
+                        {row.failed && (
+                          <MessageFooter className="gap-1">
+                            Failed to send
+                            <Button
+                              variant="ghost"
+                              size="icon-sm"
+                              aria-label="Retry"
+                              onClick={() =>
+                                mutate({ id: row.id, channel, text: row.text })
+                              }
+                            >
+                              <RotateCw />
+                            </Button>
+                          </MessageFooter>
+                        )}
                       </MessageContent>
                     </Message>
                   ) : (
@@ -124,7 +159,7 @@ export function MessageList({ channel }: { channel: string }) {
                       <MessageContent>
                         <Bubble variant="muted">
                           <BubbleContent>
-                            <Markdown>{post.text}</Markdown>
+                            <Markdown>{row.text}</Markdown>
                           </BubbleContent>
                         </Bubble>
                       </MessageContent>
@@ -132,32 +167,6 @@ export function MessageList({ channel }: { channel: string }) {
                   )}
                 </MessageScrollerItem>
               </Fragment>
-            ))}
-            {unsent.map(({ status, post }) => (
-              <MessageScrollerItem key={post.id} messageId={post.id}>
-                <Message align="end">
-                  <MessageContent>
-                    <Bubble align="end">
-                      <BubbleContent className={ownBubble}>
-                        <Markdown>{post.text}</Markdown>
-                      </BubbleContent>
-                    </Bubble>
-                    {status === "error" && (
-                      <MessageFooter className="gap-1">
-                        Failed to send
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label="Retry"
-                          onClick={() => mutate({ ...post, channel })}
-                        >
-                          <RotateCw />
-                        </Button>
-                      </MessageFooter>
-                    )}
-                  </MessageContent>
-                </Message>
-              </MessageScrollerItem>
             ))}
           </MessageScrollerContent>
         </MessageScrollerViewport>

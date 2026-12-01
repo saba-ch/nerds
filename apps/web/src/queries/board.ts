@@ -10,7 +10,7 @@ import {
   listChannels,
   listPosts,
 } from "@/api/board";
-import { foldMessage } from "@/chat/feed";
+import { takeMessage } from "@/chat/feed";
 
 export const meQuery = queryOptions({
   queryKey: ["board", "me"],
@@ -41,8 +41,7 @@ export const createPostMutation = (channel: string) =>
   mutationOptions({
     mutationKey: ["board", "post", channel],
     mutationFn: createPost,
+    gcTime: Number.POSITIVE_INFINITY,
     onSuccess: ({ message }, _post, _onMutateResult, { client }) =>
-      client.setQueryData(postsQuery(channel).queryKey, (posts) =>
-        foldMessage(posts, "message.posted", message),
-      ),
+      takeMessage(client, "message.posted", message),
   });
