@@ -78,7 +78,7 @@ export function ChannelSidebar() {
                 render={<CollapsibleTrigger />}
               >
                 <Folder />
-                {prefix}
+                <span className="truncate">{prefix}</span>
                 <ChevronRight className="ml-auto transition-transform group-data-open/collapsible:rotate-90" />
               </SidebarGroupLabel>
               <CollapsibleContent>

@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { isHTTPError } from "ky";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -31,10 +32,12 @@ const schema = z.object({
     .min(1, "Enter a name.")
     .max(2048, "Use at most 2048 characters.")
     .regex(
-      /^[a-z0-9_-]+(\/[a-z0-9_-]+)*$/,
-      "Use lowercase letters, numbers, _ and -, with / between parts.",
+      /^[a-z0-9][a-z0-9_-]*(\/[a-z0-9][a-z0-9_-]*)*$/,
+      "Use lowercase letters, numbers, _ and -, with / between parts. Each part starts with a letter or a number.",
     ),
 });
+
+const refusal = z.object({ error: z.object({ message: z.string() }) });
 
 export function NewChannelDialog() {
   const [open, setOpen] = useState(false);
@@ -74,11 +77,13 @@ export function NewChannelDialog() {
               reset();
               await navigate({ to: "/c/$", params: { _splat: channel.path } });
             } catch (error) {
+              const refused = refusal.safeParse(
+                isHTTPError(error) ? error.data : undefined,
+              );
               setError("path", {
-                message:
-                  error instanceof Error
-                    ? error.message
-                    : "Could not create the channel.",
+                message: refused.success
+                  ? refused.data.error.message
+                  : "Could not create the channel. Try again.",
               });
             }
           })}
