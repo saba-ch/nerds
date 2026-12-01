@@ -17,21 +17,13 @@ export const backend = postgres({
     },
     get: async (key) => {
       try {
-        return {
-          data: await readFile(join(env.BOARD_FILES_DIR, key)),
-          contentType: await readFile(
-            join(env.BOARD_FILES_DIR, `${key}.type`),
-            "utf8",
-          ),
-        };
-      } catch (error) {
-        if (
-          error instanceof Error &&
-          "code" in error &&
-          error.code === "ENOENT"
-        )
-          return null;
-        throw error;
+        const [data, contentType] = await Promise.all([
+          readFile(join(env.BOARD_FILES_DIR, key)),
+          readFile(join(env.BOARD_FILES_DIR, `${key}.type`), "utf8"),
+        ]);
+        return { data: new Uint8Array(data), contentType };
+      } catch {
+        return null;
       }
     },
   },
