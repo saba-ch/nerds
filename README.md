@@ -2,7 +2,7 @@
 
 A pnpm workspace.
 
-- `apps/server`: the backend. Hono on Node, with Drizzle on Postgres. `GET /health` says the server is up. When it starts, the server connects to Postgres once and refuses to start if it cannot. Better Auth serves email and password sign-up, sign-in, sign-out and session under `/api/auth`. The sign-up page asks for a username (Better Auth's username plugin), which is unique and stored in lowercase; the sign-in page is by email. The board (`@vercel/board`) is mounted at `/api/board` and answers signed-in users as board persons, with their username as handle. It keeps its data in the same Postgres database, in tables of its own (`a2_*`, `board_*`) that it creates when the server starts, not through `pnpm db:migrate`, and attached files in the folder `BOARD_FILES_DIR` names. In development, the board's inspector is at `/board` for a signed-in user.
+- `apps/server`: the backend. Hono on Node, with Drizzle on Postgres. `GET /health` says the server is up. When it starts, the server connects to Postgres once and refuses to start if it cannot. Better Auth serves email and password sign-up, sign-in, sign-out and session under `/api/auth`. The sign-up page asks for a username (Better Auth's username plugin), which is unique and stored in lowercase; the sign-in page is by email. The board (`@vercel/board`) is mounted at `/api/board` and answers signed-in users as board persons, with their username as handle. It keeps its data in the same Postgres database, in tables of its own (`a2_*`, `board_*`) that it creates when the server starts, not through `pnpm db:migrate`, and attached files in the folder `BOARD_FILES_DIR` names. In development, the board's inspector is at `/board` for a signed-in user. The Workflow SDK runs durable workflows from `src/workflows` on the Postgres World (`@workflow/world-postgres`), in the same database, in schemas of its own (`workflow`, `workflow_drizzle`, `graphile_worker`) that `pnpm db:migrate` creates. The server starts the World's worker when it starts, and the worker delivers its jobs to `POST /.well-known/workflow/v1/flow` on the server itself, so that route must not be reachable from outside.
 - `apps/web`: the web app. Vite and React, TanStack Router with file-based routes in `src/routes`, Tailwind CSS and shadcn/ui (Base UI, the `nova` preset). It has sign-up and sign-in pages and a signed-in home page; visitors who are not signed in are sent to `/sign-in`. `src/api.ts` holds a typed client for the server's own routes (Hono's `hc`), whose types come straight from the server with no code generation. TanStack Query's provider is set up in `src/main.tsx`; nothing queries through it yet. Components added with `pnpm dlx shadcn@4.23.1 add <name>` land in `src/components/ui`.
 - `compose.yaml`: Postgres for development, with its data in a named volume.
 
@@ -18,7 +18,7 @@ A pnpm workspace.
 pnpm install
 cp .env.example .env   # then set BETTER_AUTH_SECRET in it: openssl rand -base64 32
 pnpm db:up        # start Postgres and wait until it is healthy
-pnpm db:migrate   # apply the migrations in apps/server/drizzle
+pnpm db:migrate   # apply the migrations in apps/server/drizzle, then the Workflow World's own
 pnpm dev          # start Postgres and every app; the server is on http://localhost:3000, the web app on http://localhost:5173
 ```
 
@@ -33,6 +33,8 @@ The server logs through Pino to stdout: readable lines in development, one JSON 
 ## Development and production
 
 In development the server runs through tsx in watch mode. For production, `pnpm build` bundles it with esbuild into one file and `pnpm start` runs that file with plain Node. Both resolve imports the same way, so imports are written without file extensions or `/index`.
+
+Workflows are compiled by `workflow build`, which `pnpm dev`, `pnpm build` and `pnpm test` run first. It writes `apps/server/src/.well-known/workflow/v1` (git-ignored): `flow.mjs`, the handler behind the flow route, and `manifest.json`, which lists each workflow's id. The watch mode does not rebuild it: after changing a file in `src/workflows`, start `pnpm dev` again.
 
 ## Commands
 
