@@ -1,5 +1,6 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { betterAuth } from "better-auth";
+import { username } from "better-auth/plugins";
 import { db } from "./db";
 import * as schema from "./db/schema";
 import { env } from "./env";
@@ -11,6 +12,7 @@ export const auth = betterAuth({
   trustedOrigins: [env.WEB_ORIGIN],
   database: drizzleAdapter(db, { provider: "pg", schema }),
   emailAndPassword: { enabled: true },
+  plugins: [username()],
   logger: {
     log: (level, message, ...args) => {
       logger[level]({ source: "better-auth", args }, message);
