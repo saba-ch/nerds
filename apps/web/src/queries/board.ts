@@ -32,7 +32,7 @@ export const createChannelMutation = mutationOptions({
 export const postsQuery = (channel: string) =>
   infiniteQueryOptions({
     queryKey: ["board", "posts", channel],
-    queryFn: ({ pageParam }) => listPosts(channel, pageParam),
+    queryFn: ({ pageParam, signal }) => listPosts(channel, pageParam, signal),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.older,
   });

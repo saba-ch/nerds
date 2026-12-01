@@ -23,7 +23,7 @@ function MarkdownCodeBlock({
   return (
     <CodeBlock className="bg-background">
       <CodeBlockHeader>
-        <CodeBlockTitle>{language || "text"}</CodeBlockTitle>
+        <CodeBlockTitle>{language}</CodeBlockTitle>
         <CodeBlockActions>
           <CodeBlockCopyButton value={code} />
         </CodeBlockActions>
@@ -46,12 +46,13 @@ function InlineCode({ children }: ComponentProps<"code">) {
   );
 }
 
-function FencedCode({ className, children }: ComponentProps<"code">) {
-  const code = children as string;
-  if (!className) return <MarkdownCodeBlock code={code} language="" />;
+function FencedCode({
+  className = "language-text",
+  children,
+}: ComponentProps<"code">) {
   return (
     <MarkdownCodeBlock
-      code={code}
+      code={children as string}
       language={className.replace("language-", "")}
     />
   );

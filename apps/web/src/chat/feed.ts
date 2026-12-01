@@ -40,14 +40,20 @@ export const foldMessage = (
       })),
     };
   if (type !== "message.posted") return posts;
+  const history = posts.pages.at(-1);
+  const oldest = history?.threads[0];
+  if (history?.older && oldest && message.createdAt < oldest.message.createdAt)
+    return posts;
   return {
     ...posts,
     pages: posts.pages.map((page, index) => {
       if (index > 0) return page;
-      return {
-        ...page,
-        threads: [...page.threads, { message, replies: 0, last: null }],
-      };
+      const later = page.threads.findIndex(
+        (thread) => thread.message.createdAt > message.createdAt,
+      );
+      const thread = { message, replies: 0, last: null };
+      if (later === -1) return { ...page, threads: [...page.threads, thread] };
+      return { ...page, threads: page.threads.toSpliced(later, 0, thread) };
     }),
   };
 };
@@ -58,6 +64,8 @@ export const takeMessage = async (
   message: MessageView,
 ) => {
   const { queryKey } = postsQuery(message.channel);
+  const posts = client.getQueryData(queryKey);
+  if (posts && foldMessage(posts, type, message) === posts) return;
   const fetching = client.isFetching({ queryKey }) > 0;
   if (fetching) await client.cancelQueries({ queryKey });
   client.setQueryData(queryKey, (posts) => foldMessage(posts, type, message));

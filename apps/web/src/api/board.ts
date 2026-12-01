@@ -25,9 +25,13 @@ export const createChannel = (path: string) =>
     .post("channels", { json: { path } })
     .json<{ channel: ChannelView; created: boolean }>();
 
-export const listPosts = (channel: string, before: string | undefined) =>
+export const listPosts = (
+  channel: string,
+  before: string | undefined,
+  signal: AbortSignal,
+) =>
   board
-    .get("threads", { searchParams: { channel, limit: 50, before } })
+    .get("threads", { searchParams: { channel, limit: 50, before }, signal })
     .json<ThreadsPage>();
 
 export const createPost = (post: {

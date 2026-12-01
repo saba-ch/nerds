@@ -2,8 +2,20 @@ import type { MessageView, ThreadsPage } from "@vercel/board";
 import { expect, test } from "vitest";
 import { foldChannel, foldMessage } from "./feed";
 
-const message = (id: string, version: number, text: string) =>
-  ({ id, version, text, channel: "general", thread: `t${id}` }) as MessageView;
+const message = (
+  id: string,
+  version: number,
+  text: string,
+  second = Number(id),
+) =>
+  ({
+    id,
+    version,
+    text,
+    channel: "general",
+    thread: `t${id}`,
+    createdAt: new Date(Date.UTC(2026, 11, 1, 10, 0, second)).toISOString(),
+  }) as MessageView;
 
 const page = (
   older: string | null,
@@ -31,6 +43,44 @@ test("a new post goes to the end of the latest page", () => {
     ["three", "four", "five"],
     ["one", "two"],
   ]);
+});
+
+test("a new post goes before a held post the board made later", () => {
+  const next = foldMessage(
+    posts,
+    "message.posted",
+    message("5", 5, "between", 3.5),
+  );
+  expect(texts(next)).toEqual([
+    ["three", "between", "four"],
+    ["one", "two"],
+  ]);
+});
+
+test("a new post goes after a held post the board made at the same time", () => {
+  const next = foldMessage(posts, "message.posted", message("5", 5, "tie", 3));
+  expect(texts(next)).toEqual([
+    ["three", "tie", "four"],
+    ["one", "two"],
+  ]);
+});
+
+test("a replaced message does not move", () => {
+  const next = foldMessage(posts, "message.edited", message("3", 7, "three!"));
+  expect(texts(next)).toEqual([
+    ["three!", "four"],
+    ["one", "two"],
+  ]);
+});
+
+test("a post from before the loaded history is not added", () => {
+  const latest = {
+    pages: [page("3.3", message("3", 3, "three"), message("4", 4, "four"))],
+    pageParams: [undefined],
+  };
+  expect(foldMessage(latest, "message.posted", message("1", 1, "one"))).toBe(
+    latest,
+  );
 });
 
 test("a post that is already held is not added again", () => {

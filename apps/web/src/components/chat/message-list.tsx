@@ -128,7 +128,7 @@ export function MessageList({ channel }: { channel: string }) {
                       </Marker>
                     </MessageScrollerItem>
                   )}
-                <MessageScrollerItem messageId={row.id} scrollAnchor={row.own}>
+                <MessageScrollerItem messageId={row.id}>
                   {row.own ? (
                     <Message align="end">
                       <MessageContent>
