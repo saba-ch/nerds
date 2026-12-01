@@ -24,7 +24,7 @@ pnpm dev          # start Postgres and every app; the server is on http://localh
 
 ## Settings
 
-Every setting the server reads is declared in `apps/server/src/env.ts` and documented in `.env.example`. The server checks them all when it starts; if any is missing or wrong it lists them and exits. Nothing else in the server reads `process.env`.
+Every setting the server reads is declared in `apps/server/src/lib/env.ts` and documented in `.env.example`. The server checks them all when it starts; if any is missing or wrong it lists them and exits. Nothing else in the server reads `process.env`.
 
 ## Logs
 
@@ -43,7 +43,7 @@ pnpm typecheck     # typecheck every app
 pnpm test          # run every app's tests
 pnpm build         # bundle the server into apps/server/dist (esbuild)
 pnpm start         # run that build with Node; this is the production path
-pnpm db:generate   # write a migration from changes in apps/server/src/db/schema.ts
-pnpm --filter @nerds/server auth:generate   # rewrite Better Auth's tables in src/db/auth-schema.ts after changing its config
+pnpm db:generate   # write a migration from changes in apps/server/src/lib/db/schema.ts
+pnpm --filter @nerds/server auth:generate   # rewrite Better Auth's tables in src/lib/db/auth-schema.ts after changing its config
 pnpm db:down       # stop Postgres (the data volume stays)
 ```

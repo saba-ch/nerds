@@ -9,7 +9,7 @@
     "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
     "build": "esbuild src/index.ts --bundle --platform=node --format=esm --packages=external --target=node26 --sourcemap --outfile=dist/index.js",
     "start": "node --env-file-if-exists=../../.env --enable-source-maps dist/index.js",
-    "auth:generate": "pnpm --env-file ../../.env dlx auth@1.7.28 generate --config src/auth.ts --output src/db/auth-schema.ts -y && biome check --write src/db/auth-schema.ts",
+    "auth:generate": "pnpm --env-file ../../.env dlx auth@1.7.28 generate --config src/lib/auth.ts --output src/lib/db/auth-schema.ts -y && biome check --write src/lib/db/auth-schema.ts",
     "db:generate": "pnpm --env-file ../../.env exec drizzle-kit generate",
     "db:migrate": "pnpm --env-file ../../.env exec drizzle-kit migrate",
     "typecheck": "tsc --noEmit",
