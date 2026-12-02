@@ -36,3 +36,5 @@ pnpm start         # run that build
 pnpm db:generate   # write a migration after changing the schema
 pnpm db:down       # stop Postgres, keep its data
 ```
+
+GitHub Actions runs lint, typecheck, test and build on every pull request and on `main`.
