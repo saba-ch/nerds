@@ -66,7 +66,11 @@ test("a new post goes after a held post the board made at the same time", () => 
 });
 
 test("a replaced message does not move", () => {
-  const next = foldMessage(posts, "message.edited", message("3", 7, "three!"));
+  const next = foldMessage(
+    posts,
+    "message.edited",
+    message("3", 7, "three!", 9),
+  );
   expect(texts(next)).toEqual([
     ["three!", "four"],
     ["one", "two"],

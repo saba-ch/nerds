@@ -64,8 +64,8 @@ export const takeMessage = async (
   message: MessageView,
 ) => {
   const { queryKey } = postsQuery(message.channel);
-  const posts = client.getQueryData(queryKey);
-  if (posts && foldMessage(posts, type, message) === posts) return;
+  const held = client.getQueryData(queryKey);
+  if (held && foldMessage(held, type, message) === held) return;
   const fetching = client.isFetching({ queryKey }) > 0;
   if (fetching) await client.cancelQueries({ queryKey });
   client.setQueryData(queryKey, (posts) => foldMessage(posts, type, message));
