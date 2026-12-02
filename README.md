@@ -28,7 +28,7 @@ Every setting the server reads is declared in `apps/server/src/lib/env.ts` and d
 
 ## Logs
 
-The server logs through Pino to stdout: readable lines in development, one JSON object per line when `NODE_ENV=production`, nothing under test. Each request gets an id (returned as `X-Request-Id`) and one log line.
+The server logs through Pino to stdout: one JSON object per line, nothing under test. `pnpm dev` pipes them through pino-pretty, which prints readable lines. Each request gets an id (returned as `X-Request-Id`) and one log line.
 
 ## Development and production
 
