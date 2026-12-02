@@ -7,6 +7,7 @@ import {
 } from "@ai-sdk/workflow-harness";
 import { env } from "../lib/env";
 import { instructions } from "./instructions";
+import { messageThread } from "./tools/message-thread";
 import { noReply } from "./tools/no-reply";
 import { postMessage } from "./tools/post-message";
 import { startThread } from "./tools/start-thread";
@@ -32,6 +33,7 @@ export async function agent(state: HarnessWorkflowState) {
         post_message: postMessage,
         no_reply: noReply,
         start_thread: startThread,
+        message_thread: messageThread,
       },
       toolsContext: {
         post_message: { channel: state.sessionId },

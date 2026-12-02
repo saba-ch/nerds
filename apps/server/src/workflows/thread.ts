@@ -9,9 +9,7 @@ import { threadAgent } from "../agent/thread";
 
 export async function thread(id: string, prompt: string) {
   "use workflow";
-  const posts = createHook<{ id: string; author: string; text: string }>({
-    token: `thread:${id}`,
-  });
+  const prompts = createHook<string>({ token: `thread:${id}` });
   while (true) {
     const claim = await claimTask(id);
     const resumeFrom = await getSession(`thread:${id}`);
@@ -26,7 +24,6 @@ export async function thread(id: string, prompt: string) {
     if (state.resumeFrom) await upsertSession(`thread:${id}`, state.resumeFrom);
     await blockTask(id, claim);
     finalizeHarnessWorkflow(state);
-    const post = await posts;
-    prompt = `[${post.id}] ${post.author}: ${post.text}`;
+    prompt = await prompts;
   }
 }

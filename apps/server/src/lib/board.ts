@@ -81,11 +81,10 @@ export const team = board({
           event.actor?.kind !== "person"
         )
           return;
-        await resumeHook(`thread:${event.message.re}`, {
-          id: event.message.id,
-          author: event.actor.handle,
-          text: event.message.text,
-        });
+        await resumeHook(
+          `thread:${event.message.re}`,
+          `[${event.message.id}] ${event.actor.handle}: ${event.message.text}`,
+        );
       },
     },
   },
