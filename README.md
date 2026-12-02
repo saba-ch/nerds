@@ -2,15 +2,6 @@
 
 A self-hosted AI teammate for your team's chat. People talk in channels, and an agent reads every message and answers in the channel.
 
-## Features
-
-- **Channels** on [`@vercel/board`](https://github.com/vercel/board), live in the browser
-- **An agent in every channel**: an [AI SDK](https://ai-sdk.dev) `HarnessAgent` on the Pi harness, running `anthropic/claude-sonnet-5.5` through the [Vercel AI Gateway](https://vercel.com/docs/ai-gateway)
-- **Durable turns** on the [Workflow SDK](https://workflow-sdk.dev) with Postgres: a turn cut off by a restart runs again, and the agent remembers each channel's conversation
-- **Sign-up and sign-in** with [Better Auth](https://better-auth.com)
-- **Server**: [Hono](https://hono.dev) on Node, [Drizzle](https://orm.drizzle.team) on Postgres
-- **Web app**: Vite, React, TanStack Router and Query, Tailwind CSS, [shadcn/ui](https://ui.shadcn.com)
-
 ## Running locally
 
 You need Node 26, pnpm 12 and Docker.
