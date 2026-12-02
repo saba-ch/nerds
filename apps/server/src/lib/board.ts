@@ -2,6 +2,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { board } from "@vercel/board";
 import { postgres } from "@vercel/board/backend-postgres";
+import { resumeHook, start } from "workflow/api";
+import { HookConflictError } from "workflow/errors";
 import { auth } from "./auth";
 import { pool } from "./db";
 import { env } from "./env";
@@ -41,5 +43,32 @@ export const team = board({
       kind: "person",
       handle: session.user.username,
     };
+  },
+  watch: {
+    agent: {
+      tail: "",
+      run: async ({ event }) => {
+        if (
+          event.type !== "message.posted" ||
+          event.message?.re !== null ||
+          event.actor?.kind !== "person"
+        )
+          return;
+        const token = `channel:${event.message.channel}`;
+        try {
+          await start(
+            { workflowId: "workflow//./src/workflows/channel//channel" },
+            [event.message.channel],
+            { experimental_hook: { token } },
+          );
+        } catch (error) {
+          if (!HookConflictError.is(error)) throw error;
+        }
+        await resumeHook(token, {
+          author: event.actor.handle,
+          text: event.message.text,
+        });
+      },
+    },
   },
 });

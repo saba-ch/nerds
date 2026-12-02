@@ -7,7 +7,7 @@
   },
   "scripts": {
     "workflow:build": "tsx workflow.build.ts",
-    "dev": "pnpm workflow:build && tsx watch --env-file-if-exists=../../.env src/index.ts",
+    "dev": "pnpm workflow:build && tsx watch --env-file-if-exists=../../.env src/index.ts | pino-pretty",
     "build": "pnpm workflow:build && esbuild src/index.ts --bundle --platform=node --format=esm --packages=external --target=node26 --sourcemap --outfile=dist/index.js",
     "start": "node --env-file-if-exists=../../.env --enable-source-maps dist/index.js",
     "auth:generate": "pnpm --env-file ../../.env dlx auth@1.7.28 generate --config src/lib/auth.ts --output src/lib/db/auth-schema.ts -y && biome check --write src/lib/db/auth-schema.ts",
@@ -17,10 +17,15 @@
     "test": "pnpm workflow:build && pnpm --env-file ../../.env exec vitest run"
   },
   "dependencies": {
+    "@ai-sdk/harness": "1.0.198",
+    "@ai-sdk/harness-pi": "1.0.201",
+    "@ai-sdk/sandbox-just-bash": "1.0.198",
+    "@ai-sdk/workflow-harness": "1.0.198",
     "@better-auth/drizzle-adapter": "1.7.28",
     "@hono/node-server": "2.1.11",
     "@vercel/board": "0.57.0",
     "@workflow/world-postgres": "5.5.1",
+    "ai": "7.0.186",
     "better-auth": "1.7.28",
     "drizzle-orm": "1.0.0-rc.6",
     "hono": "4.13.23",

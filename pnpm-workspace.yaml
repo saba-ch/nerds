@@ -1,6 +1,8 @@
 packages:
   - "apps/*"
 permissions:
+  ai:
+    skills: false
   "@tanstack/react-router":
     skills: false
   "@tanstack/router-plugin":
@@ -8,6 +10,9 @@ permissions:
   drizzle-kit:
     skills: false
 allowBuilds:
+  "@mongodb-js/zstd": false
   "@swc/core": false
   cbor-extract: false
   esbuild: true
+  node-liblzma: false
+  protobufjs: false
