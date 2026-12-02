@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18.7
+        env:
+          POSTGRES_USER: nerds
+          POSTGRES_PASSWORD: nerds
+          POSTGRES_DB: nerds
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nerds -d nerds"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      DATABASE_URL: postgres://nerds:nerds@localhost:5432/nerds
+      BETTER_AUTH_SECRET: dummy-secret-for-ci-not-used-anywhere
+      AI_GATEWAY_API_KEY: dummy-key-for-ci-no-model-calls
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: package.json
+      - run: pnpm install --frozen-lockfile
+      # The server's test script passes --env-file ../../.env, which fails if the file is missing.
+      - run: touch .env
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
