@@ -87,5 +87,22 @@ export const team = board({
         );
       },
     },
+    report: {
+      tail: "--by @nerds-agent",
+      run: async ({ event }) => {
+        if (
+          event.type !== "message.posted" ||
+          !event.message ||
+          event.message.re === null
+        )
+          return;
+        const { message } = await team.thread(event.message.re, { limit: 1 });
+        await resumeHook(`channel:${event.message.channel}`, {
+          id: event.message.id,
+          author: `thread "${message.text}" (${message.id})`,
+          text: event.message.text,
+        });
+      },
+    },
   },
 });
