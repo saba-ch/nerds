@@ -1,9 +1,11 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
+import * as z from "zod";
 import { Composer } from "@/components/chat/composer";
 import { MessageList } from "@/components/chat/message-list";
 import { Orb } from "@/components/chat/orb";
 
 export const Route = createFileRoute("/_authenticated/c/$")({
+  validateSearch: z.object({ task: z.coerce.string().optional() }),
   component: Channel,
 });
 

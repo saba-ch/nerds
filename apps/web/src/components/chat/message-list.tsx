@@ -8,6 +8,7 @@ import { RotateCw } from "lucide-react";
 import { Fragment } from "react";
 import { startsNewStretch } from "@/chat/marker";
 import { Markdown } from "@/components/chat/markdown";
+import { ThreadItem } from "@/components/threads/thread-item";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Button } from "@/components/ui/button";
 import {
@@ -62,20 +63,19 @@ export function MessageList({ channel }: { channel: string }) {
 
   if (!data || !me) return <div className="flex-1" />;
 
-  const posts = data.pages
-    .toReversed()
-    .flatMap((page) => page.threads.map((thread) => thread.message));
-  const landed = new Set(posts.map((post) => post.thread));
+  const threads = data.pages.toReversed().flatMap((page) => page.threads);
+  const landed = new Set(threads.map((thread) => thread.message.thread));
   const unsent = [
     ...new Map(sends.map((send) => [send.post.id, send])).values(),
   ].filter((send) => send.status !== "success" && !landed.has(send.post.id));
   const rows = [
-    ...posts.map((post) => ({
-      id: post.thread,
-      text: post.text,
-      at: post.createdAt,
-      own: post.by.actor === me.actor,
+    ...threads.map((thread) => ({
+      id: thread.message.thread,
+      text: thread.message.text,
+      at: thread.message.createdAt,
+      own: thread.message.by.actor === me.actor,
       failed: false,
+      thread,
     })),
     ...unsent.map(({ status, post }) => ({
       id: post.id,
@@ -83,6 +83,7 @@ export function MessageList({ channel }: { channel: string }) {
       at: undefined,
       own: true,
       failed: status === "error",
+      thread: undefined,
     })),
   ];
 
@@ -129,7 +130,17 @@ export function MessageList({ channel }: { channel: string }) {
                     </MessageScrollerItem>
                   )}
                 <MessageScrollerItem messageId={row.id} scrollAnchor={row.own}>
-                  {row.own ? (
+                  {row.thread?.message.task ? (
+                    <Message align="start">
+                      <MessageContent>
+                        <ThreadItem
+                          message={row.thread.message}
+                          task={row.thread.message.task}
+                          replies={row.thread.replies}
+                        />
+                      </MessageContent>
+                    </Message>
+                  ) : row.own ? (
                     <Message align="end">
                       <MessageContent>
                         <Bubble align="end">
