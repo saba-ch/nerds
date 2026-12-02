@@ -54,6 +54,9 @@ export const team = board({
           event.actor?.kind !== "person"
         )
           return;
+        // message.posted comes before task.created, so read the root to see if this post is a task.
+        const { message } = await team.thread(event.message.id, { limit: 1 });
+        if (message.task) return;
         const token = `channel:${event.message.channel}`;
         try {
           await start(
