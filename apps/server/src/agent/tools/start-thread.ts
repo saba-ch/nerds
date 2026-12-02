@@ -19,12 +19,14 @@ export const startThread = tool({
     const { task } = await team
       .as("nerds-agent")
       .tasks.create(context.channel, { text: title, id: toolCallId });
-    const messages = await Promise.all(
-      context_message_ids.map(async (id) => (await team.thread(id)).message),
-    );
-    const copied = messages
-      .map((m) => `[${m.author?.handle}, ${m.createdAt}] ${m.text}`)
-      .join("\n");
+    const copied = (
+      await Promise.all(
+        context_message_ids.map(async (id) => {
+          const { message } = await team.thread(id, { limit: 1 });
+          return `[${message.author?.handle}, ${message.createdAt}] ${message.text}`;
+        }),
+      )
+    ).join("\n");
     await start(
       { workflowId: "workflow//./src/workflows/thread//thread" },
       [
