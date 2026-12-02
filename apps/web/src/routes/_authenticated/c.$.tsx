@@ -1,28 +1,23 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { Composer } from "@/components/chat/composer";
+import { MessageList } from "@/components/chat/message-list";
 import { Orb } from "@/components/chat/orb";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@/components/ui/empty";
 
 export const Route = createFileRoute("/_authenticated/c/$")({
   component: Channel,
 });
 
 function Channel() {
+  const { _splat: channel } = Route.useParams();
+  if (!channel) return <Navigate to="/c/$" params={{ _splat: "general" }} />;
+
   return (
-    <div className="flex flex-1 flex-col items-center pt-3.5">
+    <div className="flex h-svh flex-col items-center pt-3.5">
       <Orb />
-      <Empty>
-        <EmptyHeader>
-          <EmptyTitle>No messages yet</EmptyTitle>
-          <EmptyDescription>
-            What people post in this channel shows up here.
-          </EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <MessageList key={channel} channel={channel} />
+      <div className="w-full max-w-3xl px-4 pt-2 pb-4">
+        <Composer key={channel} channel={channel} />
+      </div>
     </div>
   );
 }
