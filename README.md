@@ -34,7 +34,7 @@ The server logs through Pino to stdout: readable lines in development, one JSON 
 
 In development the server runs through tsx in watch mode. For production, `pnpm build` bundles it with esbuild into one file and `pnpm start` runs that file with plain Node. Both resolve imports the same way, so imports are written without file extensions or `/index`.
 
-Workflows are compiled by `workflow build`, which `pnpm dev`, `pnpm build` and `pnpm test` run first. It writes `apps/server/src/.well-known/workflow/v1` (git-ignored): `flow.mjs`, the handler behind the flow route, and `manifest.json`, which lists each workflow's id. The watch mode does not rebuild it: after changing a file in `src/workflows`, start `pnpm dev` again.
+Workflows are compiled by `apps/server/workflow.build.ts` (`pnpm workflow:build`), which `pnpm dev`, `pnpm build` and `pnpm test` run first. It writes `apps/server/.workflow` (git-ignored): `flow.mjs`, the handler behind the flow route with the workflow code in it, and `__step_registrations.mjs`, the step functions. Packages and the files in `src/lib` stay out of both: a step imports them like the rest of the server does. The watch mode does not rebuild: after changing a file in `src/workflows`, start `pnpm dev` again. A workflow is started by its id, which the build makes from the file's path and the function's name (`workflow//./src/workflows/proof//proof`). `"sideEffects": false` in `apps/server/package.json` would drop the steps from the built server.
 
 ## Commands
 
