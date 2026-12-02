@@ -36,9 +36,7 @@ export const listPosts = (
     .json<ThreadsPage>();
 
 export const getThread = (id: string, signal: AbortSignal) =>
-  board
-    .get(`messages/${encodeURIComponent(id)}`, { signal })
-    .json<ThreadView>();
+  board.get(`messages/${id}`, { signal }).json<ThreadView>();
 
 export type PostTo = { channel: string } | { re: string };
 

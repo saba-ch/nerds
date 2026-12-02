@@ -23,8 +23,7 @@ export function ThreadItem({
 }) {
   return (
     <Link
-      to="/c/$"
-      params={{ _splat: message.channel }}
+      to="."
       search={{ task: message.id }}
       className="w-4/5 max-w-sm rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >

@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import * as z from "zod";
 import { Composer } from "@/components/chat/composer";
 import { MessageList } from "@/components/chat/message-list";
@@ -9,17 +9,16 @@ import { channelsQuery, postsQuery } from "@/queries/board";
 
 export const Route = createFileRoute("/_authenticated/c/$")({
   validateSearch: z.object({ task: z.coerce.string().optional() }),
+  beforeLoad: ({ params }) => {
+    if (!params._splat)
+      throw redirect({ to: "/c/$", params: { _splat: "general" } });
+    return { channel: params._splat };
+  },
   component: Channel,
 });
 
 function Channel() {
-  const { _splat: channel } = Route.useParams();
-  if (!channel) return <Navigate to="/c/$" params={{ _splat: "general" }} />;
-
-  return <ChannelPage key={channel} channel={channel} />;
-}
-
-function ChannelPage({ channel }: { channel: string }) {
+  const { channel } = Route.useRouteContext();
   const { task } = Route.useSearch();
   const { isSuccess: feedHasCursor } = useQuery(channelsQuery);
   const posts = useInfiniteQuery({
@@ -34,18 +33,17 @@ function ChannelPage({ channel }: { channel: string }) {
           <Orb />
         </header>
         <MessageList
+          key={channel}
           to={{ channel }}
           threads={posts.data?.pages
             .flatMap((page) => page.threads)
-            .toSorted(
-              (a, b) =>
-                Date.parse(a.message.createdAt) -
-                Date.parse(b.message.createdAt),
+            .toSorted((a, b) =>
+              a.message.createdAt.localeCompare(b.message.createdAt),
             )}
           older={posts}
         />
         <div className="mx-auto w-full max-w-3xl px-4 pt-2 pb-4">
-          <Composer to={{ channel }} />
+          <Composer key={channel} to={{ channel }} />
         </div>
       </div>
       {task && <ThreadPanel key={task} id={task} />}

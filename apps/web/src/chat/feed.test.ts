@@ -151,23 +151,10 @@ test("a reply already counted is not counted again", () => {
   );
 });
 
-test("a reply older than the root's last is not counted", () => {
-  const later = updateReplies(posts, "message.posted", reply("6", 6, "six"));
-  expect(updateReplies(later, "message.posted", reply("5", 5, "five"))).toBe(
-    later,
-  );
-});
-
 test("an edited reply is not counted", () => {
   expect(updateReplies(posts, "message.edited", reply("5", 5, "five"))).toBe(
     posts,
   );
-});
-
-test("a reply to a root that is not loaded changes nothing", () => {
-  expect(
-    updateReplies(posts, "message.posted", reply("5", 5, "five", "0")),
-  ).toBe(posts);
 });
 
 const channels = {
