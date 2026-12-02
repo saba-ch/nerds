@@ -20,11 +20,7 @@ export async function agent(state: HarnessWorkflowState) {
           (pi) => {
             pi.on("tool_call", (event) => {
               if (event.toolName === "no_reply")
-                return {
-                  block: true,
-                  reason: "No reply posted.",
-                  terminate: true,
-                };
+                return { block: true, terminate: true };
             });
           },
         ],
