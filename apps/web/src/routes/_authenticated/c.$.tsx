@@ -36,8 +36,12 @@ function ChannelPage({ channel }: { channel: string }) {
         <MessageList
           to={{ channel }}
           threads={posts.data?.pages
-            .toReversed()
-            .flatMap((page) => page.threads)}
+            .flatMap((page) => page.threads)
+            .toSorted(
+              (a, b) =>
+                Date.parse(a.message.createdAt) -
+                Date.parse(b.message.createdAt),
+            )}
           older={posts}
         />
         <div className="mx-auto w-full max-w-3xl px-4 pt-2 pb-4">
