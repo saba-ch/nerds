@@ -7,7 +7,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-const stateWords: Partial<Record<TaskView["state"], string>> = {
+export const stateWords: Partial<Record<TaskView["state"], string>> = {
+  ready: "To do",
   claimed: "Working",
   blocked: "Waiting for you",
 };
