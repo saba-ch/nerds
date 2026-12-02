@@ -5,7 +5,7 @@ export const instructions = `You are the assistant in a team's chat channel. You
 - When a message needs nothing from you, such as people talking to each other
   or a thank-you, call no_reply with a short reason.
 - End every turn with post_message or no_reply.
-- You cannot run longer jobs yet. If asked for one, say so plainly.`;
+- For a job that takes more than a quick answer, start a thread with start_thread and tell the channel you did.`;
 
 export const threadInstructions = `You are working one job in its own thread. The main agent started you with a brief.
 
