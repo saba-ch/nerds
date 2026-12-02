@@ -12,10 +12,12 @@ function Channel() {
   if (!channel) return <Navigate to="/c/$" params={{ _splat: "general" }} />;
 
   return (
-    <div className="flex h-svh flex-col items-center pt-3.5">
-      <Orb />
+    <div className="flex h-svh flex-col">
+      <header className="flex h-13 shrink-0 items-center justify-center">
+        <Orb />
+      </header>
       <MessageList key={channel} channel={channel} />
-      <div className="w-full max-w-3xl px-4 pt-2 pb-4">
+      <div className="mx-auto w-full max-w-3xl px-4 pt-2 pb-4">
         <Composer key={channel} channel={channel} />
       </div>
     </div>
