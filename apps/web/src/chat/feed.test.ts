@@ -1,6 +1,6 @@
 import type { MessageView, ThreadsPage } from "@vercel/board";
 import { expect, test } from "vitest";
-import { updateChannels, updatePosts } from "./feed";
+import { updateChannels, updatePosts, updateReplies } from "./feed";
 
 const message = (
   id: string,
@@ -118,6 +118,56 @@ test("a channel that is not loaded stores nothing", () => {
   expect(
     updatePosts(undefined, "message.posted", message("5", 5, "five")),
   ).toBeUndefined();
+});
+
+const reply = (id: string, version: number, text: string, re = "3") => ({
+  ...message(id, version, text),
+  re,
+});
+
+const counts = (posts: { pages: ThreadsPage[] } | undefined) =>
+  posts?.pages.map((page) =>
+    page.threads.map((thread) => [thread.replies, thread.last?.id ?? null]),
+  );
+
+test("a reply counts on its root and becomes its last", () => {
+  const next = updateReplies(posts, "message.posted", reply("5", 5, "five"));
+  expect(counts(next)).toEqual([
+    [
+      [1, "5"],
+      [0, null],
+    ],
+    [
+      [0, null],
+      [0, null],
+    ],
+  ]);
+});
+
+test("a reply already counted is not counted again", () => {
+  const once = updateReplies(posts, "message.posted", reply("5", 5, "five"));
+  expect(updateReplies(once, "message.posted", reply("5", 5, "five"))).toBe(
+    once,
+  );
+});
+
+test("a reply older than the root's last is not counted", () => {
+  const later = updateReplies(posts, "message.posted", reply("6", 6, "six"));
+  expect(updateReplies(later, "message.posted", reply("5", 5, "five"))).toBe(
+    later,
+  );
+});
+
+test("an edited reply is not counted", () => {
+  expect(updateReplies(posts, "message.edited", reply("5", 5, "five"))).toBe(
+    posts,
+  );
+});
+
+test("a reply to a root that is not loaded changes nothing", () => {
+  expect(
+    updateReplies(posts, "message.posted", reply("5", 5, "five", "0")),
+  ).toBe(posts);
 });
 
 const channels = {
