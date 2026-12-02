@@ -7,12 +7,11 @@ import { getSession, upsertSession } from "../agent/session";
 import { blockTask, claimTask } from "../agent/task";
 import { threadAgent } from "../agent/thread";
 
-export async function thread(id: string, brief: string) {
+export async function thread(id: string, prompt: string) {
   "use workflow";
   const posts = createHook<{ id: string; author: string; text: string }>({
     token: `thread:${id}`,
   });
-  let prompt = brief;
   while (true) {
     const claim = await claimTask(id);
     const resumeFrom = await getSession(`thread:${id}`);
