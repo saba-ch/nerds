@@ -15,6 +15,7 @@ export function Composer({ to }: { to: PostTo }) {
   const formRef = useRef<HTMLFormElement>(null);
   const { mutate } = useMutation(createPostMutation(to));
   const canSend = text.trim().length > 0;
+  const label = "re" in to ? "Reply" : "Message";
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -29,8 +30,8 @@ export function Composer({ to }: { to: PostTo }) {
         <InputGroupTextarea
           value={text}
           onChange={(event) => setText(event.target.value)}
-          placeholder="Message"
-          aria-label="Message"
+          placeholder={label}
+          aria-label={label}
           maxLength={10000}
           className="max-h-48 p-3"
           onKeyDown={(event) => {
