@@ -1,8 +1,8 @@
 import { inspector } from "@vercel/board/inspect";
 import { Hono } from "hono";
-import { auth } from "../auth";
-import { team } from "../board";
-import { env } from "../env";
+import { auth } from "../lib/auth";
+import { team } from "../lib/board";
+import { env } from "../lib/env";
 
 const inspect = inspector({ board: team, basePath: "/board" });
 

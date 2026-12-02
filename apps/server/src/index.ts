@@ -1,9 +1,9 @@
 import { serve } from "@hono/node-server";
 import { app } from "./app";
-import { backend, team } from "./board";
-import { pool } from "./db";
-import { env } from "./env";
-import { logger } from "./logger";
+import { backend, team } from "./lib/board";
+import { pool } from "./lib/db";
+import { env } from "./lib/env";
+import { logger } from "./lib/logger";
 
 try {
   const client = await pool.connect();
