@@ -7,8 +7,10 @@ import {
   createChannel,
   createPost,
   getMe,
+  getThread,
   listChannels,
   listPosts,
+  type PostTo,
 } from "@/api/board";
 import { onMessage } from "@/chat/feed";
 
@@ -37,9 +39,15 @@ export const postsQuery = (channel: string) =>
     getNextPageParam: (page) => page.older,
   });
 
-export const createPostMutation = (channel: string) =>
+export const threadQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["board", "thread", id],
+    queryFn: ({ signal }) => getThread(id, signal),
+  });
+
+export const createPostMutation = (to: PostTo) =>
   mutationOptions({
-    mutationKey: ["board", "post", channel],
+    mutationKey: ["board", "post", to],
     mutationFn: createPost,
     gcTime: Number.POSITIVE_INFINITY,
     onSuccess: ({ message }, _post, _onMutateResult, { client }) =>

@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { ArrowUp } from "lucide-react";
 import { type FormEvent, useRef, useState } from "react";
+import type { PostTo } from "@/api/board";
 import {
   InputGroup,
   InputGroupAddon,
@@ -9,16 +10,16 @@ import {
 } from "@/components/ui/input-group";
 import { createPostMutation } from "@/queries/board";
 
-export function Composer({ channel }: { channel: string }) {
+export function Composer({ to }: { to: PostTo }) {
   const [text, setText] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
-  const { mutate } = useMutation(createPostMutation(channel));
+  const { mutate } = useMutation(createPostMutation(to));
   const canSend = text.trim().length > 0;
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!canSend) return;
-    mutate({ id: crypto.randomUUID(), channel, text: text.trim() });
+    mutate({ id: crypto.randomUUID(), ...to, text: text.trim() });
     setText("");
   }
 

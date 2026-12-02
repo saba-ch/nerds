@@ -50,7 +50,7 @@ export function MessageList({ channel }: { channel: string }) {
   const { isSuccess: feedHasCursor } = useQuery(channelsQuery);
   const { data, hasNextPage, isFetchingNextPage, fetchNextPage } =
     useInfiniteQuery({ ...postsQuery(channel), enabled: feedHasCursor });
-  const createPost = createPostMutation(channel);
+  const createPost = createPostMutation({ channel });
   const { mutate } = useMutation(createPost);
   const sends = useMutationState({
     filters: { mutationKey: createPost.mutationKey },

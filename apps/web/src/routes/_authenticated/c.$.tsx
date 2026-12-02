@@ -18,7 +18,7 @@ function Channel() {
       </header>
       <MessageList key={channel} channel={channel} />
       <div className="mx-auto w-full max-w-3xl px-4 pt-2 pb-4">
-        <Composer key={channel} channel={channel} />
+        <Composer key={channel} to={{ channel }} />
       </div>
     </div>
   );
