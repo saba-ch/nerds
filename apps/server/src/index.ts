@@ -4,6 +4,7 @@ import { backend, team } from "./lib/board";
 import { pool } from "./lib/db";
 import { env } from "./lib/env";
 import { logger } from "./lib/logger";
+import { world } from "./lib/workflow";
 
 try {
   const client = await pool.connect();
@@ -25,10 +26,14 @@ const server = serve(
   },
 );
 
-// Graceful shutdown: stop taking requests, let in-flight ones finish, stop the board's timers, close the pool, exit.
+await world.start();
+
+// Graceful shutdown: stop the workflow worker while the server can still answer its deliveries, then stop taking
+// requests, let in-flight ones finish, stop the board's timers, close the pool, exit.
 // The board's event streams never finish on their own, so what is still open after a second is cut.
-function shutdown() {
+async function shutdown() {
   logger.info("shutting down");
+  await world.close?.();
   server.close(() => {
     backend
       .close()

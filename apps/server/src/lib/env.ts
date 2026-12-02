@@ -19,6 +19,11 @@ const schema = z.object({
   BETTER_AUTH_URL: z.httpUrl().default("http://localhost:3000"),
   WEB_ORIGIN: z.httpUrl().default("http://localhost:5173"),
   BOARD_FILES_DIR: z.string().min(1).default("data/board-files"),
+  WORKFLOW_POSTGRES_JOB_LOCK_STALE_SECONDS: z.coerce
+    .number()
+    .int()
+    .min(0)
+    .default(30),
 });
 
 const parsed = schema.safeParse(process.env);

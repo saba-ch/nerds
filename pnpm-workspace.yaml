@@ -8,4 +8,6 @@ permissions:
   drizzle-kit:
     skills: false
 allowBuilds:
+  "@swc/core": false
+  cbor-extract: false
   esbuild: true
