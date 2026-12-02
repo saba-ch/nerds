@@ -5,7 +5,7 @@ import { jsonb, pgTable, text } from "drizzle-orm/pg-core";
 export * from "./auth-schema";
 
 export const agentSession = pgTable("agent_session", {
-  channel: text("channel").primaryKey(),
+  id: text("id").primaryKey(),
   resumeFrom: jsonb("resume_from")
     .$type<HarnessV1ResumeSessionState>()
     .notNull(),

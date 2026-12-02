@@ -3,22 +3,22 @@ import { eq } from "drizzle-orm";
 import { db } from "../lib/db";
 import { agentSession } from "../lib/db/schema";
 
-export async function getSession(channel: string) {
+export async function getSession(id: string) {
   "use step";
   const [session] = await db
     .select()
     .from(agentSession)
-    .where(eq(agentSession.channel, channel));
+    .where(eq(agentSession.id, id));
   return session?.resumeFrom;
 }
 
 export async function upsertSession(
-  channel: string,
+  id: string,
   resumeFrom: HarnessV1ResumeSessionState,
 ) {
   "use step";
   await db
     .insert(agentSession)
-    .values({ channel, resumeFrom })
-    .onConflictDoUpdate({ target: agentSession.channel, set: { resumeFrom } });
+    .values({ id, resumeFrom })
+    .onConflictDoUpdate({ target: agentSession.id, set: { resumeFrom } });
 }

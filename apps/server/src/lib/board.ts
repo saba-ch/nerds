@@ -65,6 +65,7 @@ export const team = board({
           if (!HookConflictError.is(error)) throw error;
         }
         await resumeHook(token, {
+          id: event.message.id,
           author: event.actor.handle,
           text: event.message.text,
         });
