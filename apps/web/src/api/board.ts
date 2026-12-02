@@ -3,6 +3,7 @@ import type {
   ChannelView,
   Me,
   MessageView,
+  TasksPage,
   ThreadsPage,
   ThreadView,
 } from "@vercel/board";
@@ -42,3 +43,6 @@ export type PostTo = { channel: string } | { re: string };
 
 export const createPost = (post: PostTo & { id: string; text: string }) =>
   board.post("messages", { json: post }).json<{ message: MessageView }>();
+
+export const listTasks = (signal: AbortSignal) =>
+  board.get("tasks", { signal }).json<TasksPage>();

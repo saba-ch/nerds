@@ -10,6 +10,7 @@ import {
   getThread,
   listChannels,
   listPosts,
+  listTasks,
   type PostTo,
 } from "@/api/board";
 import { onMessage } from "@/chat/feed";
@@ -53,3 +54,8 @@ export const createPostMutation = (to: PostTo) =>
     onSuccess: ({ message }, _post, _onMutateResult, { client }) =>
       onMessage(client, "message.posted", message),
   });
+
+export const tasksQuery = queryOptions({
+  queryKey: ["board", "tasks"],
+  queryFn: ({ signal }) => listTasks(signal),
+});

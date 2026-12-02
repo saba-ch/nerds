@@ -6,7 +6,12 @@ import type {
   ThreadsPage,
 } from "@vercel/board";
 import { boardUrl } from "@/api/board";
-import { channelsQuery, postsQuery, threadQuery } from "@/queries/board";
+import {
+  channelsQuery,
+  postsQuery,
+  tasksQuery,
+  threadQuery,
+} from "@/queries/board";
 
 export const updateChannels = (
   channels: ChannelsPage | undefined,
@@ -119,7 +124,10 @@ export const openFeed = (client: QueryClient, after: string) => {
       client.setQueryData(channelsQuery.queryKey, (channels) =>
         updateChannels(channels, event.payload.channel),
       );
-    if (event.message) onMessage(client, event.type, event.message);
+    if (event.message) {
+      onMessage(client, event.type, event.message);
+      client.invalidateQueries({ queryKey: tasksQuery.queryKey });
+    }
   });
   return feed;
 };
