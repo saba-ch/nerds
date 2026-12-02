@@ -6,6 +6,7 @@ import {
 import {
   createChannel,
   createPost,
+  createTask,
   getMe,
   getThread,
   listChannels,
@@ -58,4 +59,13 @@ export const createPostMutation = (to: PostTo) =>
 export const tasksQuery = queryOptions({
   queryKey: ["board", "tasks"],
   queryFn: ({ signal }) => listTasks(signal),
+});
+
+export const createTaskMutation = mutationOptions({
+  mutationFn: createTask,
+  onSuccess: ({ task }, _task, _onMutateResult, { client }) =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: tasksQuery.queryKey }),
+      onMessage(client, "message.posted", task),
+    ]),
 });

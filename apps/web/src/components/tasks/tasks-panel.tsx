@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import type { TaskView } from "@vercel/board";
 import { Circle, CircleDashed, CircleDot } from "lucide-react";
 import { SidePanel } from "@/components/chat/side-panel";
+import { AddTask } from "@/components/tasks/add-task";
 import { stateWords } from "@/components/threads/thread-item";
 import {
   Empty,
@@ -27,7 +28,7 @@ const stateIcons: Partial<Record<TaskView["state"], typeof Circle>> = {
   blocked: CircleDot,
 };
 
-export function TasksPanel() {
+export function TasksPanel({ channel }: { channel: string }) {
   const { data } = useQuery(tasksQuery);
   const now = Date.now();
 
@@ -46,10 +47,10 @@ export function TasksPanel() {
         <div className="flex-1 overflow-y-auto px-1 pb-2">
           {[
             ...Map.groupBy(data?.tasks ?? [], (task) => task.message.channel),
-          ].map(([channel, tasks]) => (
-            <section key={channel}>
+          ].map(([path, tasks]) => (
+            <section key={path}>
               <h3 className="px-3 pt-4 pb-1 text-xs font-medium text-muted-foreground">
-                {channel} · {tasks.length}
+                {path} · {tasks.length}
               </h3>
               <ItemGroup>
                 {tasks.map(({ message, last }) => {
@@ -65,7 +66,7 @@ export function TasksPanel() {
                       render={
                         <Link
                           to="/c/$"
-                          params={{ _splat: channel }}
+                          params={{ _splat: path }}
                           search={{ task: message.id }}
                         />
                       }
@@ -95,6 +96,9 @@ export function TasksPanel() {
           ))}
         </div>
       )}
+      <div className="px-4 pt-2 pb-4">
+        <AddTask channel={channel} />
+      </div>
     </SidePanel>
   );
 }

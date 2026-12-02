@@ -65,7 +65,7 @@ function Channel() {
         </div>
       </div>
       {task && <ThreadPanel key={task} id={task} />}
-      {tasks && <TasksPanel />}
+      {tasks && <TasksPanel channel={channel} />}
     </div>
   );
 }

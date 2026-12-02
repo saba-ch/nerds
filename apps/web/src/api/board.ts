@@ -46,3 +46,9 @@ export const createPost = (post: PostTo & { id: string; text: string }) =>
 
 export const listTasks = (signal: AbortSignal) =>
   board.get("tasks", { signal }).json<TasksPage>();
+
+export const createTask = (task: {
+  channel: string;
+  id: string;
+  text: string;
+}) => board.post("tasks", { json: task }).json<{ task: MessageView }>();
