@@ -7,7 +7,14 @@ export const startThread = tool({
   description:
     "Start a thread: a job with its own agent that works on it and replies in its own thread. Put people's own words in context_message_ids, not in the brief.",
   inputSchema: z.object({
-    title: z.string(),
+    task: z
+      .string()
+      .optional()
+      .describe("The id of a task on the list to start, instead of a new one."),
+    title: z
+      .string()
+      .optional()
+      .describe("A new task's title. Not needed with task."),
     brief: z.string(),
     context_message_ids: z
       .array(z.string())
@@ -17,12 +24,17 @@ export const startThread = tool({
   }),
   contextSchema: z.object({ channel: z.string() }),
   execute: async (
-    { title, brief, context_message_ids = [] },
+    { task, title, brief, context_message_ids = [] },
     { context, toolCallId },
   ) => {
-    const { task } = await team
-      .as("nerds-agent")
-      .tasks.create(context.channel, { text: title, id: toolCallId });
+    const root = task
+      ? (await team.thread(task, { limit: 1 })).message
+      : (
+          await team.as("nerds-agent").tasks.create(context.channel, {
+            text: title ?? "",
+            id: toolCallId,
+          })
+        ).task;
     const copied = (
       await Promise.all(
         context_message_ids.map(async (id) => {
@@ -34,13 +46,13 @@ export const startThread = tool({
     await start(
       { workflowId: "workflow//./src/workflows/thread//thread" },
       [
-        task.id,
+        root.id,
         context.channel,
-        title,
+        root.text,
         `Brief from the main agent:\n${brief}\n\nMessages copied word for word:\n${copied}`,
       ],
-      { experimental_hook: { token: `thread:${task.id}` } },
+      { experimental_hook: { token: `thread:${root.id}` } },
     );
-    return `Started thread ${task.id}.`;
+    return `Started thread ${root.id}.`;
   },
 });
