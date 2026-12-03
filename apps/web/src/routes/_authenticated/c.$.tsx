@@ -8,6 +8,7 @@ import { Orb } from "@/components/chat/orb";
 import { TasksPanel } from "@/components/tasks/tasks-panel";
 import { ThreadPanel } from "@/components/threads/thread-panel";
 import { buttonVariants } from "@/components/ui/button";
+import { MessageScrollerProvider } from "@/components/ui/message-scroller";
 import { channelsQuery, postsQuery } from "@/queries/board";
 
 export const Route = createFileRoute("/_authenticated/c/$")({
@@ -50,19 +51,21 @@ function Channel() {
             <ListTodo />
           </Link>
         </header>
-        <MessageList
-          key={channel}
-          to={{ channel }}
-          threads={posts.data?.pages
-            .flatMap((page) => page.threads)
-            .toSorted((a, b) =>
-              a.message.createdAt.localeCompare(b.message.createdAt),
-            )}
-          older={posts}
-        />
-        <div className="mx-auto w-full max-w-3xl px-4 pt-2 pb-4">
-          <Composer key={channel} to={{ channel }} />
-        </div>
+        <MessageScrollerProvider autoScroll>
+          <MessageList
+            key={channel}
+            to={{ channel }}
+            threads={posts.data?.pages
+              .flatMap((page) => page.threads)
+              .toSorted((a, b) =>
+                a.message.createdAt.localeCompare(b.message.createdAt),
+              )}
+            older={posts}
+          />
+          <div className="mx-auto w-full max-w-3xl px-4 pt-2 pb-4">
+            <Composer key={channel} to={{ channel }} />
+          </div>
+        </MessageScrollerProvider>
       </div>
       {thread && <ThreadPanel key={thread} id={thread} />}
       {tasks && <TasksPanel channel={channel} />}
