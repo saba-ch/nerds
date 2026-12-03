@@ -45,7 +45,7 @@ export const team = board({
     };
   },
   watch: {
-    agent: {
+    channel: {
       tail: "",
       run: async ({ event }) => {
         if (
@@ -54,6 +54,9 @@ export const team = board({
           event.actor?.kind !== "person"
         )
           return;
+        // message.posted comes before task.created, so read the root to see if this post is a task.
+        const { message } = await team.thread(event.message.id, { limit: 1 });
+        if (message.task) return;
         const token = `channel:${event.message.channel}`;
         try {
           await start(
@@ -67,6 +70,39 @@ export const team = board({
         await resumeHook(token, {
           id: event.message.id,
           author: event.actor.handle,
+          text: event.message.text,
+        });
+      },
+    },
+    thread: {
+      tail: "",
+      run: async ({ event }) => {
+        if (
+          event.type !== "message.posted" ||
+          !event.message ||
+          event.message.re === null ||
+          event.actor?.kind !== "person"
+        )
+          return;
+        await resumeHook(
+          `thread:${event.message.re}`,
+          `[${event.message.id}] ${event.actor.handle}: ${event.message.text}`,
+        );
+      },
+    },
+    report: {
+      tail: "--by @nerds-agent",
+      run: async ({ event }) => {
+        if (
+          event.type !== "message.posted" ||
+          !event.message ||
+          event.message.re === null
+        )
+          return;
+        const { message } = await team.thread(event.message.re, { limit: 1 });
+        await resumeHook(`channel:${event.message.channel}`, {
+          id: event.message.id,
+          author: `thread "${message.text}" (${message.id})`,
           text: event.message.text,
         });
       },

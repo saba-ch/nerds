@@ -7,8 +7,13 @@ import {
 } from "@ai-sdk/workflow-harness";
 import { env } from "../lib/env";
 import { instructions } from "./instructions";
+import { createTask } from "./tools/create-task";
+import { fetchThread } from "./tools/fetch-thread";
+import { listTasks } from "./tools/list-tasks";
+import { messageThread } from "./tools/message-thread";
 import { noReply } from "./tools/no-reply";
 import { postMessage } from "./tools/post-message";
+import { startThread } from "./tools/start-thread";
 
 export async function agent(state: HarnessWorkflowState) {
   "use step";
@@ -27,8 +32,21 @@ export async function agent(state: HarnessWorkflowState) {
       }),
       model: "anthropic/claude-sonnet-5.5",
       instructions,
-      tools: { post_message: postMessage, no_reply: noReply },
-      toolsContext: { post_message: { channel: state.sessionId } },
+      tools: {
+        post_message: postMessage,
+        no_reply: noReply,
+        start_thread: startThread,
+        message_thread: messageThread,
+        fetch_thread: fetchThread,
+        create_task: createTask,
+        list_tasks: listTasks,
+      },
+      toolsContext: {
+        post_message: { channel: state.sessionId },
+        start_thread: { channel: state.sessionId },
+        create_task: { channel: state.sessionId },
+        list_tasks: { channel: state.sessionId },
+      },
     }),
     state,
     sandboxSession: await createJustBashNetworkSandboxSession(),

@@ -3,7 +3,9 @@ import type {
   ChannelView,
   Me,
   MessageView,
+  TasksPage,
   ThreadsPage,
+  ThreadView,
 } from "@vercel/board";
 import ky from "ky";
 
@@ -34,8 +36,19 @@ export const listPosts = (
     .get("threads", { searchParams: { channel, limit: 50, before }, signal })
     .json<ThreadsPage>();
 
-export const createPost = (post: {
-  id: string;
+export const getThread = (id: string, signal: AbortSignal) =>
+  board.get(`messages/${id}`, { signal }).json<ThreadView>();
+
+export type PostTo = { channel: string } | { re: string };
+
+export const createPost = (post: PostTo & { id: string; text: string }) =>
+  board.post("messages", { json: post }).json<{ message: MessageView }>();
+
+export const listTasks = (signal: AbortSignal) =>
+  board.get("tasks", { signal }).json<TasksPage>();
+
+export const createTask = (task: {
   channel: string;
+  id: string;
   text: string;
-}) => board.post("messages", { json: post }).json<{ message: MessageView }>();
+}) => board.post("tasks", { json: task }).json<{ task: MessageView }>();

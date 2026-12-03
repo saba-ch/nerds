@@ -6,11 +6,15 @@ import {
 import {
   createChannel,
   createPost,
+  createTask,
   getMe,
+  getThread,
   listChannels,
   listPosts,
+  listTasks,
+  type PostTo,
 } from "@/api/board";
-import { takeMessage } from "@/chat/feed";
+import { onMessage } from "@/chat/feed";
 
 export const meQuery = queryOptions({
   queryKey: ["board", "me"],
@@ -37,11 +41,31 @@ export const postsQuery = (channel: string) =>
     getNextPageParam: (page) => page.older,
   });
 
-export const createPostMutation = (channel: string) =>
+export const threadQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["board", "thread", id],
+    queryFn: ({ signal }) => getThread(id, signal),
+  });
+
+export const createPostMutation = (to: PostTo) =>
   mutationOptions({
-    mutationKey: ["board", "post", channel],
+    mutationKey: ["board", "post", to],
     mutationFn: createPost,
     gcTime: Number.POSITIVE_INFINITY,
     onSuccess: ({ message }, _post, _onMutateResult, { client }) =>
-      takeMessage(client, "message.posted", message),
+      onMessage(client, "message.posted", message),
   });
+
+export const tasksQuery = queryOptions({
+  queryKey: ["board", "tasks"],
+  queryFn: ({ signal }) => listTasks(signal),
+});
+
+export const createTaskMutation = mutationOptions({
+  mutationFn: createTask,
+  onSuccess: ({ task }, _task, _onMutateResult, { client }) =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: tasksQuery.queryKey }),
+      onMessage(client, "message.posted", task),
+    ]),
+});

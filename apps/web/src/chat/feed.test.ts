@@ -1,6 +1,6 @@
 import type { MessageView, ThreadsPage } from "@vercel/board";
 import { expect, test } from "vitest";
-import { foldChannel, foldMessage } from "./feed";
+import { updateChannels, updatePosts, updateReplies } from "./feed";
 
 const message = (
   id: string,
@@ -38,7 +38,7 @@ const posts = {
 };
 
 test("a new post goes to the end of the latest page", () => {
-  const next = foldMessage(posts, "message.posted", message("5", 5, "five"));
+  const next = updatePosts(posts, "message.posted", message("5", 5, "five"));
   expect(texts(next)).toEqual([
     ["three", "four", "five"],
     ["one", "two"],
@@ -46,7 +46,7 @@ test("a new post goes to the end of the latest page", () => {
 });
 
 test("a new post goes before a held post the board made later", () => {
-  const next = foldMessage(
+  const next = updatePosts(
     posts,
     "message.posted",
     message("5", 5, "between", 3.5),
@@ -58,7 +58,7 @@ test("a new post goes before a held post the board made later", () => {
 });
 
 test("a new post goes after a held post the board made at the same time", () => {
-  const next = foldMessage(posts, "message.posted", message("5", 5, "tie", 3));
+  const next = updatePosts(posts, "message.posted", message("5", 5, "tie", 3));
   expect(texts(next)).toEqual([
     ["three", "tie", "four"],
     ["one", "two"],
@@ -66,7 +66,7 @@ test("a new post goes after a held post the board made at the same time", () => 
 });
 
 test("a replaced message does not move", () => {
-  const next = foldMessage(
+  const next = updatePosts(
     posts,
     "message.edited",
     message("3", 7, "three!", 9),
@@ -82,19 +82,19 @@ test("a post from before the loaded history is not added", () => {
     pages: [page("3.3", message("3", 3, "three"), message("4", 4, "four"))],
     pageParams: [undefined],
   };
-  expect(foldMessage(latest, "message.posted", message("1", 1, "one"))).toBe(
+  expect(updatePosts(latest, "message.posted", message("1", 1, "one"))).toBe(
     latest,
   );
 });
 
 test("a post that is already held is not added again", () => {
-  expect(foldMessage(posts, "message.posted", message("4", 4, "four"))).toBe(
+  expect(updatePosts(posts, "message.posted", message("4", 4, "four"))).toBe(
     posts,
   );
 });
 
 test("a higher version replaces the held message in place", () => {
-  const next = foldMessage(posts, "message.edited", message("2", 7, "two!"));
+  const next = updatePosts(posts, "message.edited", message("2", 7, "two!"));
   expect(texts(next)).toEqual([
     ["three", "four"],
     ["one", "two!"],
@@ -102,22 +102,59 @@ test("a higher version replaces the held message in place", () => {
 });
 
 test("a lower version never replaces a higher one", () => {
-  const edited = foldMessage(posts, "message.edited", message("2", 7, "two!"));
-  expect(foldMessage(edited, "message.posted", message("2", 2, "two"))).toBe(
+  const edited = updatePosts(posts, "message.edited", message("2", 7, "two!"));
+  expect(updatePosts(edited, "message.posted", message("2", 2, "two"))).toBe(
     edited,
   );
 });
 
 test("a change to a message that is not loaded is not added", () => {
-  expect(foldMessage(posts, "message.edited", message("0", 8, "zero!"))).toBe(
+  expect(updatePosts(posts, "message.edited", message("0", 8, "zero!"))).toBe(
     posts,
   );
 });
 
 test("a channel that is not loaded stores nothing", () => {
   expect(
-    foldMessage(undefined, "message.posted", message("5", 5, "five")),
+    updatePosts(undefined, "message.posted", message("5", 5, "five")),
   ).toBeUndefined();
+});
+
+const reply = (id: string, version: number, text: string, re = "3") => ({
+  ...message(id, version, text),
+  re,
+});
+
+const counts = (posts: { pages: ThreadsPage[] } | undefined) =>
+  posts?.pages.map((page) =>
+    page.threads.map((thread) => [thread.replies, thread.last?.id ?? null]),
+  );
+
+test("a reply counts on its root and becomes its last", () => {
+  const next = updateReplies(posts, "message.posted", reply("5", 5, "five"));
+  expect(counts(next)).toEqual([
+    [
+      [1, "5"],
+      [0, null],
+    ],
+    [
+      [0, null],
+      [0, null],
+    ],
+  ]);
+});
+
+test("a reply already counted is not counted again", () => {
+  const once = updateReplies(posts, "message.posted", reply("5", 5, "five"));
+  expect(updateReplies(once, "message.posted", reply("5", 5, "five"))).toBe(
+    once,
+  );
+});
+
+test("an edited reply is not counted", () => {
+  expect(updateReplies(posts, "message.edited", reply("5", 5, "five"))).toBe(
+    posts,
+  );
 });
 
 const channels = {
@@ -127,12 +164,12 @@ const channels = {
 };
 
 test("a created channel is added to the list", () => {
-  expect(foldChannel(channels, "clients/acme")?.channels).toEqual([
+  expect(updateChannels(channels, "clients/acme")?.channels).toEqual([
     { path: "general" },
     { path: "clients/acme" },
   ]);
 });
 
 test("a channel already in the list is not added again", () => {
-  expect(foldChannel(channels, "general")).toBe(channels);
+  expect(updateChannels(channels, "general")).toBe(channels);
 });

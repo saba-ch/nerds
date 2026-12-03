@@ -1,0 +1,25 @@
+import { useQuery } from "@tanstack/react-query";
+import { Composer } from "@/components/chat/composer";
+import { MessageList } from "@/components/chat/message-list";
+import { SidePanel } from "@/components/chat/side-panel";
+import { threadQuery } from "@/queries/board";
+
+export function ThreadPanel({ id }: { id: string }) {
+  const { data: thread } = useQuery(threadQuery(id));
+
+  return (
+    <SidePanel title={thread?.message.text}>
+      <MessageList
+        to={{ re: id }}
+        threads={thread?.replies.map((message) => ({
+          message,
+          replies: 0,
+          last: null,
+        }))}
+      />
+      <div className="px-4 pt-2 pb-4">
+        <Composer to={{ re: id }} />
+      </div>
+    </SidePanel>
+  );
+}
