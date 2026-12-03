@@ -203,6 +203,9 @@ importers:
       '@ai-sdk/harness-pi':
         specifier: 1.0.201
         version: 1.0.201(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1(supports-color@8.1.1))(supports-color@8.1.1)(ws@8.23.1)(zod@4.6.7)
+      '@ai-sdk/provider-utils':
+        specifier: 5.0.86
+        version: 5.0.86(zod@4.6.7)
       '@ai-sdk/sandbox-just-bash':
         specifier: 1.0.198
         version: 1.0.198(supports-color@8.1.1)(ws@8.23.1)(zod@4.6.7)

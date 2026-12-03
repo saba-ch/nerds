@@ -21,6 +21,7 @@ const schema = z.object({
     .default("http://localhost:3000"),
   WEB_ORIGIN: z.url({ protocol: /^https?$/ }).default("http://localhost:5173"),
   BOARD_FILES_DIR: z.string().min(1).default("data/board-files"),
+  SANDBOX_DIR: z.string().min(1).default("data/sandboxes"),
   AI_GATEWAY_API_KEY: z.string("must be set (a Vercel AI Gateway key)").min(1),
   WORKFLOW_POSTGRES_JOB_LOCK_STALE_SECONDS: z.coerce
     .number()
