@@ -9,6 +9,7 @@ import { env } from "../lib/env";
 import { instructions } from "./instructions";
 import { noReply } from "./tools/no-reply";
 import { postMessage } from "./tools/post-message";
+import { startThread } from "./tools/start-thread";
 
 export async function agent(state: HarnessWorkflowState) {
   "use step";
@@ -27,8 +28,15 @@ export async function agent(state: HarnessWorkflowState) {
       }),
       model: "anthropic/claude-sonnet-5.5",
       instructions,
-      tools: { post_message: postMessage, no_reply: noReply },
-      toolsContext: { post_message: { channel: state.sessionId } },
+      tools: {
+        post_message: postMessage,
+        no_reply: noReply,
+        start_thread: startThread,
+      },
+      toolsContext: {
+        post_message: { channel: state.sessionId },
+        start_thread: { channel: state.sessionId },
+      },
     }),
     state,
     sandboxSession: await createJustBashNetworkSandboxSession(),

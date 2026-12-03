@@ -45,7 +45,7 @@ export const team = board({
     };
   },
   watch: {
-    agent: {
+    channel: {
       tail: "",
       run: async ({ event }) => {
         if (
@@ -65,6 +65,23 @@ export const team = board({
           if (!HookConflictError.is(error)) throw error;
         }
         await resumeHook(token, {
+          id: event.message.id,
+          author: event.actor.handle,
+          text: event.message.text,
+        });
+      },
+    },
+    thread: {
+      tail: "",
+      run: async ({ event }) => {
+        if (
+          event.type !== "message.posted" ||
+          !event.message ||
+          event.message.re === null ||
+          event.actor?.kind !== "person"
+        )
+          return;
+        await resumeHook(`thread:${event.message.re}`, {
           id: event.message.id,
           author: event.actor.handle,
           text: event.message.text,
