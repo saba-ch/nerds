@@ -132,7 +132,7 @@ export function MessageList({
                       </Marker>
                     </MessageScrollerItem>
                   )}
-                <MessageScrollerItem messageId={row.id} scrollAnchor={row.own}>
+                <MessageScrollerItem messageId={row.id}>
                   {row.thread?.message.task ? (
                     <Message align="start">
                       <MessageContent>
