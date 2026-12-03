@@ -43,7 +43,6 @@ export async function agent(state: HarnessWorkflowState) {
       },
       toolsContext: {
         post_message: { channel: state.sessionId },
-        start_thread: { channel: state.sessionId },
         create_task: { channel: state.sessionId },
         list_tasks: { channel: state.sessionId },
       },
