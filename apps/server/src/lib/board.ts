@@ -81,9 +81,25 @@ export const team = board({
           event.actor?.kind !== "person"
         )
           return;
-        await resumeHook(`thread:${event.message.re}`, {
+        await resumeHook(
+          `thread:${event.message.re}`,
+          `[${event.message.id}] ${event.actor.handle}: ${event.message.text}`,
+        );
+      },
+    },
+    report: {
+      tail: "--by @nerds-agent",
+      run: async ({ event }) => {
+        if (
+          event.type !== "message.posted" ||
+          !event.message ||
+          event.message.re === null
+        )
+          return;
+        const { message } = await team.thread(event.message.re, { limit: 1 });
+        await resumeHook(`channel:${event.message.channel}`, {
           id: event.message.id,
-          author: event.actor.handle,
+          author: `thread "${message.text}" (${message.id})`,
           text: event.message.text,
         });
       },

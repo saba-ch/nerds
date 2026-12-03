@@ -35,6 +35,8 @@ export const startThread = tool({
       { workflowId: "workflow//./src/workflows/thread//thread" },
       [
         task.id,
+        context.channel,
+        title,
         `Brief from the main agent:\n${brief}\n\nMessages copied word for word:\n${copied}`,
       ],
       { experimental_hook: { token: `thread:${task.id}` } },
