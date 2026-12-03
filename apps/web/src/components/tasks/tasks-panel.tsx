@@ -67,7 +67,7 @@ export function TasksPanel({ channel }: { channel: string }) {
                         <Link
                           to="/c/$"
                           params={{ _splat: path }}
-                          search={{ task: message.id }}
+                          search={{ thread: message.id }}
                         />
                       }
                     >

@@ -12,7 +12,7 @@ import { channelsQuery, postsQuery } from "@/queries/board";
 
 export const Route = createFileRoute("/_authenticated/c/$")({
   validateSearch: z.object({
-    task: z.coerce.string().optional(),
+    thread: z.coerce.string().optional(),
     tasks: z.boolean().optional(),
   }),
   beforeLoad: ({ params }) => {
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_authenticated/c/$")({
 
 function Channel() {
   const { channel } = Route.useRouteContext();
-  const { task, tasks } = Route.useSearch();
+  const { thread, tasks } = Route.useSearch();
   const { isSuccess: feedHasCursor } = useQuery(channelsQuery);
   const posts = useInfiniteQuery({
     ...postsQuery(channel),
@@ -64,7 +64,7 @@ function Channel() {
           <Composer key={channel} to={{ channel }} />
         </div>
       </div>
-      {task && <ThreadPanel key={task} id={task} />}
+      {thread && <ThreadPanel key={thread} id={thread} />}
       {tasks && <TasksPanel channel={channel} />}
     </div>
   );
