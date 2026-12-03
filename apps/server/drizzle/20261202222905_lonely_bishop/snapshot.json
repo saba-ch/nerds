@@ -1,0 +1,29 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e97348a7-ef5a-43d6-bf22-12c0c7b6a310",
+  "prevIds": ["015d4f41-34ea-473c-acb3-ce59ea8f4133"],
+  "footprints": [
+    {
+      "statementType": "rename_column",
+      "statementTarget": ["column", "public", "agent_session", "channel"],
+      "writes": [
+        "s|col|public.agent_session.channel",
+        "n|col|public.agent_session.channel",
+        "s|col|public.agent_session.id",
+        "n|col|public.agent_session.id"
+      ],
+      "reads": ["n|tbl|public.agent_session", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"agent_session\",\"channel\"]",
+      "set": {
+        "name": "id"
+      }
+    }
+  ]
+}

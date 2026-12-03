@@ -8,14 +8,14 @@ import { getSession, upsertSession } from "../agent/session";
 
 export async function channel(name: string) {
   "use workflow";
-  const posts = createHook<{ author: string; text: string }>({
+  const posts = createHook<{ id: string; author: string; text: string }>({
     token: `channel:${name}`,
   });
   for await (const post of posts) {
     const resumeFrom = await getSession(name);
     let state = createHarnessWorkflowState({
       sessionId: name,
-      prompt: `${post.author}: ${post.text}`,
+      prompt: `[${post.id}] ${post.author}: ${post.text}`,
       resumeFrom,
     });
     do {

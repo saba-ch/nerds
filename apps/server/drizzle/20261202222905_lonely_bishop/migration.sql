@@ -1,0 +1,1 @@
+ALTER TABLE "agent_session" RENAME COLUMN "channel" TO "id";
