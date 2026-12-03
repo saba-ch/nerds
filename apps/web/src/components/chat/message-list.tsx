@@ -1,4 +1,5 @@
 import { useMutation, useMutationState, useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import type { ThreadSummaryView } from "@vercel/board";
 import { RotateCw } from "lucide-react";
 import { Fragment } from "react";
@@ -7,7 +8,7 @@ import { startsNewStretch } from "@/chat/marker";
 import { Markdown } from "@/components/chat/markdown";
 import { ThreadItem } from "@/components/threads/thread-item";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Empty,
   EmptyDescription,
@@ -142,14 +143,33 @@ export function MessageList({
                         />
                       </MessageContent>
                     </Message>
-                  ) : row.own ? (
-                    <Message align="end">
+                  ) : (
+                    <Message align={row.own ? "end" : "start"}>
                       <MessageContent>
-                        <Bubble align="end">
-                          <BubbleContent className={ownBubble}>
+                        <Bubble
+                          align={row.own ? "end" : "start"}
+                          variant={row.own ? "default" : "muted"}
+                        >
+                          <BubbleContent className={row.own ? ownBubble : ""}>
                             <Markdown>{row.text}</Markdown>
                           </BubbleContent>
                         </Bubble>
+                        {row.thread && row.thread.replies > 0 && (
+                          <MessageFooter>
+                            <Link
+                              to="."
+                              search={{ thread: row.thread.message.id }}
+                              className={buttonVariants({
+                                variant: "link",
+                                size: "xs",
+                                className: "px-0",
+                              })}
+                            >
+                              {row.thread.replies}{" "}
+                              {row.thread.replies === 1 ? "reply" : "replies"}
+                            </Link>
+                          </MessageFooter>
+                        )}
                         {row.failed && (
                           <MessageFooter className="gap-1">
                             Failed to send
@@ -165,16 +185,6 @@ export function MessageList({
                             </Button>
                           </MessageFooter>
                         )}
-                      </MessageContent>
-                    </Message>
-                  ) : (
-                    <Message align="start">
-                      <MessageContent>
-                        <Bubble variant="muted">
-                          <BubbleContent>
-                            <Markdown>{row.text}</Markdown>
-                          </BubbleContent>
-                        </Bubble>
                       </MessageContent>
                     </Message>
                   )}
