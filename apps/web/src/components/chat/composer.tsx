@@ -8,12 +8,14 @@ import {
   InputGroupButton,
   InputGroupTextarea,
 } from "@/components/ui/input-group";
+import { useMessageScroller } from "@/components/ui/message-scroller";
 import { createPostMutation } from "@/queries/board";
 
 export function Composer({ to }: { to: PostTo }) {
   const [text, setText] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
   const { mutate } = useMutation(createPostMutation(to));
+  const { scrollToEnd } = useMessageScroller();
   const canSend = text.trim().length > 0;
   const label = "re" in to ? "Reply" : "Message";
 
@@ -22,6 +24,7 @@ export function Composer({ to }: { to: PostTo }) {
     if (!canSend) return;
     mutate({ id: crypto.randomUUID(), ...to, text: text.trim() });
     setText("");
+    scrollToEnd({ behavior: "instant" });
   }
 
   return (

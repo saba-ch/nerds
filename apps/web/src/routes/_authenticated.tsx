@@ -36,7 +36,7 @@ function Frame() {
     <SidebarProvider>
       <ChannelSidebar />
       <SidebarInset>
-        <SidebarTrigger className="absolute top-3 left-3" />
+        <SidebarTrigger className="absolute top-3 left-3 z-10" />
         <Outlet />
       </SidebarInset>
     </SidebarProvider>
