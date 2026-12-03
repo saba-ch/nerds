@@ -6,9 +6,9 @@ import type {
   ThreadsPage,
 } from "@vercel/board";
 import { boardUrl } from "@/api/board";
-import { channelsQuery, postsQuery } from "@/queries/board";
+import { channelsQuery, postsQuery, threadQuery } from "@/queries/board";
 
-export const foldChannel = (
+export const updateChannels = (
   channels: ChannelsPage | undefined,
   path: string,
 ) => {
@@ -18,7 +18,7 @@ export const foldChannel = (
   return { ...channels, channels: [...channels.channels, { path }] };
 };
 
-export const foldMessage = (
+export const updatePosts = (
   posts: InfiniteData<ThreadsPage> | undefined,
   type: BoardEventView["type"],
   message: MessageView,
@@ -58,17 +58,45 @@ export const foldMessage = (
   };
 };
 
-export const takeMessage = async (
+export const updateReplies = (
+  posts: InfiniteData<ThreadsPage> | undefined,
+  type: BoardEventView["type"],
+  reply: MessageView,
+) => {
+  if (!posts || type !== "message.posted") return posts;
+  const root = posts.pages
+    .flatMap((page) => page.threads)
+    .find((thread) => thread.message.id === reply.re);
+  if (!root || (root.last && root.last.createdAt >= reply.createdAt))
+    return posts;
+  return {
+    ...posts,
+    pages: posts.pages.map((page) => ({
+      ...page,
+      threads: page.threads.map((thread) => {
+        if (thread !== root) return thread;
+        return { ...thread, replies: thread.replies + 1, last: reply };
+      }),
+    })),
+  };
+};
+
+export const onMessage = async (
   client: QueryClient,
   type: BoardEventView["type"],
   message: MessageView,
 ) => {
+  if (message.re)
+    await client.invalidateQueries({
+      queryKey: threadQuery(message.re).queryKey,
+    });
   const { queryKey } = postsQuery(message.channel);
+  const update = message.re ? updateReplies : updatePosts;
   const held = client.getQueryData(queryKey);
-  if (held && foldMessage(held, type, message) === held) return;
+  if (held && update(held, type, message) === held) return;
   const fetching = client.isFetching({ queryKey }) > 0;
   if (fetching) await client.cancelQueries({ queryKey });
-  client.setQueryData(queryKey, (posts) => foldMessage(posts, type, message));
+  client.setQueryData(queryKey, (posts) => update(posts, type, message));
   if (fetching) client.invalidateQueries({ queryKey });
 };
 
@@ -89,9 +117,9 @@ export const openFeed = (client: QueryClient, after: string) => {
     const event: BoardEventView = JSON.parse(data);
     if (event.type === "channel.created")
       client.setQueryData(channelsQuery.queryKey, (channels) =>
-        foldChannel(channels, event.payload.channel),
+        updateChannels(channels, event.payload.channel),
       );
-    if (event.message) takeMessage(client, event.type, event.message);
+    if (event.message) onMessage(client, event.type, event.message);
   });
   return feed;
 };
