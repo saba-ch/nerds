@@ -16,14 +16,13 @@ export const messageThread = tool({
       .describe("Ids of messages in the channel."),
   }),
   execute: async ({ thread_id, text, context_message_ids = [] }) => {
-    const copied = (
-      await Promise.all(
-        context_message_ids.map(async (id) => {
-          const { message } = await team.thread(id, { limit: 1 });
-          return `[${message.author?.handle}, ${message.createdAt}] ${message.text}`;
-        }),
-      )
-    ).join("\n");
+    const messages = await Promise.all(
+      context_message_ids.map(async (id) => {
+        const { message } = await team.thread(id, { limit: 1 });
+        return `[${message.author?.handle}, ${message.createdAt}] ${message.text}`;
+      }),
+    );
+    const copied = messages.join("\n");
     await resumeHook(
       `thread:${thread_id}`,
       `Note from the main agent:\n${text}\n\nMessages copied word for word:\n${copied}`,
