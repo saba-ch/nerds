@@ -7,6 +7,7 @@ import {
 } from "@ai-sdk/workflow-harness";
 import { env } from "../lib/env";
 import { threadInstructions } from "./instructions";
+import { noReply } from "./tools/no-reply";
 import { reply } from "./tools/reply";
 
 export async function threadAgent(state: HarnessWorkflowState, thread: string) {
@@ -15,10 +16,18 @@ export async function threadAgent(state: HarnessWorkflowState, thread: string) {
     agent: new HarnessAgent({
       harness: createPi({
         auth: { AI_GATEWAY_API_KEY: env.AI_GATEWAY_API_KEY },
+        extensionFactories: [
+          (pi) => {
+            pi.on("tool_call", (event) => {
+              if (event.toolName === "no_reply")
+                return { block: true, terminate: true };
+            });
+          },
+        ],
       }),
       model: "anthropic/claude-sonnet-5.5",
       instructions: threadInstructions,
-      tools: { reply },
+      tools: { reply, no_reply: noReply },
       toolsContext: { reply: { thread } },
     }),
     state,
