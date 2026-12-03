@@ -90,6 +90,24 @@ export const team = board({
         );
       },
     },
+    task: {
+      tail: "",
+      run: async ({ event }) => {
+        if (event.type !== "task.created" || event.actor?.kind !== "person")
+          return;
+        const { message } = await team.thread(event.payload.id, { limit: 1 });
+        await start(
+          { workflowId: "workflow//./src/workflows/thread//thread" },
+          [
+            message.id,
+            message.channel,
+            message.text,
+            `Task added by ${event.actor.handle}:\n${message.text}`,
+          ],
+          { experimental_hook: { token: `thread:${message.id}` } },
+        );
+      },
+    },
     report: {
       tail: "--by @nerds-agent",
       run: async ({ event }) => {

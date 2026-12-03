@@ -5,16 +5,16 @@ import { team } from "../../lib/board";
 
 export const startThread = tool({
   description:
-    "Start a thread: a job with its own agent that works on it and replies in its own thread. Put people's own words in context_message_ids, not in the brief.",
+    "Start a thread: an agent of its own that works under a message or on a task and replies there. Give task_id or message_id. Put people's own words in context_message_ids, not in the brief.",
   inputSchema: z.object({
-    task: z
+    task_id: z
       .string()
       .optional()
-      .describe("The id of a task on the list to start, instead of a new one."),
-    title: z
+      .describe("The id of a task on the list to work on."),
+    message_id: z
       .string()
       .optional()
-      .describe("A new task's title. Not needed with task."),
+      .describe("The id of a message in the channel to work under."),
     brief: z.string(),
     context_message_ids: z
       .array(z.string())
@@ -22,21 +22,8 @@ export const startThread = tool({
       .optional()
       .describe("Ids of messages in the channel."),
   }),
-  contextSchema: z.object({ channel: z.string() }),
-  execute: async (
-    { task, title, brief, context_message_ids = [] },
-    { context, toolCallId },
-  ) => {
-    let root: { id: string; text: string };
-    if (task) {
-      const thread = await team.thread(task, { limit: 1 });
-      root = thread.message;
-    } else {
-      const created = await team
-        .as("nerds-agent")
-        .tasks.create(context.channel, { text: title ?? "", id: toolCallId });
-      root = created.task;
-    }
+  execute: async ({ task_id, message_id, brief, context_message_ids = [] }) => {
+    const { message } = await team.thread(task_id ?? message_id!, { limit: 1 });
     const messages = await Promise.all(
       context_message_ids.map(async (id) => {
         const { message } = await team.thread(id, { limit: 1 });
@@ -47,13 +34,13 @@ export const startThread = tool({
     await start(
       { workflowId: "workflow//./src/workflows/thread//thread" },
       [
-        root.id,
-        context.channel,
-        root.text,
+        message.id,
+        message.channel,
+        message.text,
         `Brief from the main agent:\n${brief}\n\nMessages copied word for word:\n${copied}`,
       ],
-      { experimental_hook: { token: `thread:${root.id}` } },
+      { experimental_hook: { token: `thread:${message.id}` } },
     );
-    return `Started thread ${root.id}.`;
+    return `Started thread ${message.id}.`;
   },
 });

@@ -25,7 +25,7 @@ export function ThreadItem({
   return (
     <Link
       to="."
-      search={{ task: message.id }}
+      search={{ thread: message.id }}
       className="w-4/5 max-w-sm rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <Card size="sm" className="transition-colors hover:bg-muted">

@@ -38,7 +38,7 @@ export async function thread(
       } while (state.status === "ready_for_next_step");
       if (state.resumeFrom)
         await upsertSession(`thread:${id}`, state.resumeFrom);
-      await blockTask(id, claim);
+      if (claim) await blockTask(id, claim);
       finalizeHarnessWorkflow(state);
     } catch {
       await resumeChannel(channel, {
