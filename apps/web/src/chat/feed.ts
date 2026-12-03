@@ -8,7 +8,7 @@ import type {
 import { boardUrl } from "@/api/board";
 import { channelsQuery, postsQuery } from "@/queries/board";
 
-export const foldChannel = (
+export const updateChannels = (
   channels: ChannelsPage | undefined,
   path: string,
 ) => {
@@ -18,7 +18,7 @@ export const foldChannel = (
   return { ...channels, channels: [...channels.channels, { path }] };
 };
 
-export const foldMessage = (
+export const updatePosts = (
   posts: InfiniteData<ThreadsPage> | undefined,
   type: BoardEventView["type"],
   message: MessageView,
@@ -58,17 +58,17 @@ export const foldMessage = (
   };
 };
 
-export const takeMessage = async (
+export const onMessage = async (
   client: QueryClient,
   type: BoardEventView["type"],
   message: MessageView,
 ) => {
   const { queryKey } = postsQuery(message.channel);
   const held = client.getQueryData(queryKey);
-  if (held && foldMessage(held, type, message) === held) return;
+  if (held && updatePosts(held, type, message) === held) return;
   const fetching = client.isFetching({ queryKey }) > 0;
   if (fetching) await client.cancelQueries({ queryKey });
-  client.setQueryData(queryKey, (posts) => foldMessage(posts, type, message));
+  client.setQueryData(queryKey, (posts) => updatePosts(posts, type, message));
   if (fetching) client.invalidateQueries({ queryKey });
 };
 
@@ -89,9 +89,9 @@ export const openFeed = (client: QueryClient, after: string) => {
     const event: BoardEventView = JSON.parse(data);
     if (event.type === "channel.created")
       client.setQueryData(channelsQuery.queryKey, (channels) =>
-        foldChannel(channels, event.payload.channel),
+        updateChannels(channels, event.payload.channel),
       );
-    if (event.message) takeMessage(client, event.type, event.message);
+    if (event.message) onMessage(client, event.type, event.message);
   });
   return feed;
 };
