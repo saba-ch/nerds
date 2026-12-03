@@ -19,7 +19,7 @@ export async function openSandboxSession(id: string) {
   const running = new Set<SandboxProcess>();
 
   const restricted: SandboxSession = {
-    description: `Commands run in bash on the server's machine. The working directory is ${workspace}.`,
+    description: "Commands run in bash on the server's machine.",
     spawn: async (options) => {
       const child = spawn("bash", ["-c", options.command], {
         cwd: resolve(workspace, options.workingDirectory ?? "."),
@@ -34,20 +34,20 @@ export async function openSandboxSession(id: string) {
       if (!options.stdin) child.stdin.end();
       const closed = once(child, "close");
       const sandboxProcess = {
-        pid: child.pid,
         stdin: Writable.toWeb(child.stdin),
         stdout: Readable.toWeb(child.stdout),
         stderr: Readable.toWeb(child.stderr),
         wait: async () => {
           await closed;
           options.abortSignal?.throwIfAborted();
-          const signal = child.signalCode as NodeJS.Signals;
           return {
-            exitCode: child.exitCode ?? 128 + constants.signals[signal],
+            exitCode:
+              child.exitCode ??
+              128 + constants.signals[child.signalCode as NodeJS.Signals],
           };
         },
         kill: async () => {
-          if (child.exitCode === null && child.signalCode === null)
+          if (running.has(sandboxProcess))
             process.kill(-(child.pid as number), "SIGKILL");
         },
       };

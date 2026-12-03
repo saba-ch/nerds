@@ -47,7 +47,7 @@ test("files written are read back and seen by commands", async () => {
 test("an abort kills the command and what it started", async () => {
   const controller = new AbortController();
   const run = session.run({
-    command: "sleep 30 & echo $! > sleep.pid; wait",
+    command: "sleep 30 & echo $! > sleep.pid",
     abortSignal: controller.signal,
   });
   await vi.waitFor(() =>
