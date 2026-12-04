@@ -1,12 +1,12 @@
 import { HarnessAgent } from "@ai-sdk/harness/agent";
 import { createPi } from "@ai-sdk/harness-pi";
-import { createJustBashNetworkSandboxSession } from "@ai-sdk/sandbox-just-bash";
 import {
   type HarnessWorkflowState,
   runHarnessAgentTimeSlice,
 } from "@ai-sdk/workflow-harness";
 import { env } from "../lib/env";
 import { threadInstructions } from "./instructions";
+import { createLocalNetworkSandboxSession } from "./sandbox";
 import { noReply } from "./tools/no-reply";
 import { reply } from "./tools/reply";
 
@@ -31,7 +31,9 @@ export async function threadAgent(state: HarnessWorkflowState, thread: string) {
       toolsContext: { reply: { thread } },
     }),
     state,
-    sandboxSession: await createJustBashNetworkSandboxSession(),
+    sandboxSession: await createLocalNetworkSandboxSession({
+      sandboxId: `thread-${thread}`,
+    }),
     timeSliceSeconds: 120,
   });
 }
