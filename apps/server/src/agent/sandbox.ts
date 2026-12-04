@@ -12,8 +12,12 @@ import {
 } from "@ai-sdk/provider-utils";
 import { env } from "../lib/env";
 
-export async function openSandboxSession(id: string) {
-  const home = resolve(env.SANDBOX_DIR, id);
+export async function createLocalNetworkSandboxSession({
+  sandboxId,
+}: {
+  sandboxId: string;
+}) {
+  const home = resolve(env.SANDBOX_DIR, sandboxId);
   const workspace = resolve(home, "workspace");
   await fs.mkdir(workspace, { recursive: true });
   const running = new Set<SandboxProcess>();
@@ -125,7 +129,7 @@ export async function openSandboxSession(id: string) {
 
   const session: HarnessV1NetworkSandboxSession = {
     ...restricted,
-    id,
+    id: sandboxId,
     defaultWorkingDirectory: workspace,
     ports: [],
     getPortEndpoint: async ({ port, protocol = "http" }) => ({

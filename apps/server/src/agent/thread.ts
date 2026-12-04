@@ -6,7 +6,7 @@ import {
 } from "@ai-sdk/workflow-harness";
 import { env } from "../lib/env";
 import { threadInstructions } from "./instructions";
-import { openSandboxSession } from "./sandbox";
+import { createLocalNetworkSandboxSession } from "./sandbox";
 import { noReply } from "./tools/no-reply";
 import { reply } from "./tools/reply";
 
@@ -31,7 +31,9 @@ export async function threadAgent(state: HarnessWorkflowState, thread: string) {
       toolsContext: { reply: { thread } },
     }),
     state,
-    sandboxSession: await openSandboxSession(`thread-${thread}`),
+    sandboxSession: await createLocalNetworkSandboxSession({
+      sandboxId: `thread-${thread}`,
+    }),
     timeSliceSeconds: 120,
   });
 }

@@ -2,10 +2,10 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { afterAll, expect, test, vi } from "vitest";
-import { openSandboxSession } from "./sandbox";
+import { createLocalNetworkSandboxSession } from "./sandbox";
 
-const id = `test-${randomUUID()}`;
-const session = await openSandboxSession(id);
+const sandboxId = `test-${randomUUID()}`;
+const session = await createLocalNetworkSandboxSession({ sandboxId });
 
 afterAll(() => session.destroy());
 
@@ -59,7 +59,7 @@ test("an abort kills the command and what it started", async () => {
   expect(() => process.kill(Number(pid), 0)).toThrow();
 });
 
-test("opening the same id again finds its files", async () => {
-  const again = await openSandboxSession(id);
+test("creating the same sandbox id again finds its files", async () => {
+  const again = await createLocalNetworkSandboxSession({ sandboxId });
   expect(await again.readTextFile({ path: "notes/a.txt" })).toBe("hello");
 });

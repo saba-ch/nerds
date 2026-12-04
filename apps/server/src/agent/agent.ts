@@ -6,7 +6,7 @@ import {
 } from "@ai-sdk/workflow-harness";
 import { env } from "../lib/env";
 import { instructions } from "./instructions";
-import { openSandboxSession } from "./sandbox";
+import { createLocalNetworkSandboxSession } from "./sandbox";
 import { createTask } from "./tools/create-task";
 import { fetchThread } from "./tools/fetch-thread";
 import { listTasks } from "./tools/list-tasks";
@@ -48,7 +48,9 @@ export async function agent(state: HarnessWorkflowState) {
       },
     }),
     state,
-    sandboxSession: await openSandboxSession(`channel-${state.sessionId}`),
+    sandboxSession: await createLocalNetworkSandboxSession({
+      sandboxId: `channel-${state.sessionId}`,
+    }),
     timeSliceSeconds: 120,
   });
 }
