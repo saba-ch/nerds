@@ -2,7 +2,7 @@ import { useMutation, useMutationState, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { MessageView, ThreadSummaryView } from "@vercel/board";
 import { RotateCw } from "lucide-react";
-import { Fragment } from "react";
+import type { ReactNode } from "react";
 import type { PostTo } from "@/api/board";
 import { startsNewStretch } from "@/chat/marker";
 import { Markdown } from "@/components/chat/markdown";
@@ -38,6 +38,30 @@ const dateTime = new Intl.DateTimeFormat(undefined, {
 const ownBubble =
   "[&_[data-streamdown=link]]:text-primary-foreground [&_[data-streamdown=table-wrapper]]:text-foreground";
 
+function ChatBubble({
+  own,
+  text,
+  children,
+}: {
+  own: boolean;
+  text: string;
+  children?: ReactNode;
+}) {
+  const align = own ? "end" : "start";
+  return (
+    <Message align={align}>
+      <MessageContent>
+        <Bubble align={align} variant={own ? "default" : "muted"}>
+          <BubbleContent className={own ? ownBubble : ""}>
+            <Markdown>{text}</Markdown>
+          </BubbleContent>
+        </Bubble>
+        {children}
+      </MessageContent>
+    </Message>
+  );
+}
+
 export function MessageList({
   to,
   threads,
@@ -71,28 +95,8 @@ export function MessageList({
     ...new Map(sends.map((send) => [send.post.id, send])).values(),
   ].filter((send) => send.status !== "success" && !landed.has(send.post.id));
   const sent = new Map(sends.map((send) => [send.message, send.post.id]));
-  const rows = [
-    ...threads.map((thread) => ({
-      id: thread.message.re
-        ? (sent.get(thread.message.id) ?? thread.message.id)
-        : thread.message.thread,
-      text: thread.message.text,
-      at: thread.message.createdAt,
-      own: thread.message.by.actor === me.actor,
-      failed: false,
-      thread,
-    })),
-    ...unsent.map(({ status, post }) => ({
-      id: post.id,
-      text: post.text,
-      at: undefined,
-      own: true,
-      failed: status === "error",
-      thread: undefined,
-    })),
-  ];
 
-  if (rows.length === 0)
+  if (threads.length === 0 && unsent.length === 0)
     return (
       <Empty>
         <EmptyHeader>
@@ -122,77 +126,78 @@ export function MessageList({
               </Button>
             </MessageScrollerItem>
           )}
-          {rows.map((row, index) => (
-            <Fragment key={row.id}>
-              {row.at &&
-                (index > 0 || !older?.hasNextPage) &&
-                startsNewStretch(rows[index - 1]?.at, row.at) && (
-                  <MessageScrollerItem className="py-2">
+          {threads.flatMap(({ message, replies }, index) => {
+            const id = message.re
+              ? (sent.get(message.id) ?? message.id)
+              : message.thread;
+            return [
+              (index > 0 || !older?.hasNextPage) &&
+                startsNewStretch(
+                  threads[index - 1]?.message.createdAt,
+                  message.createdAt,
+                ) && (
+                  <MessageScrollerItem key={`${id}-marker`} className="py-2">
                     <Marker variant="separator">
                       <MarkerContent>
-                        {dateTime.format(new Date(row.at))}
+                        {dateTime.format(new Date(message.createdAt))}
                       </MarkerContent>
                     </Marker>
                   </MessageScrollerItem>
-                )}
-              <MessageScrollerItem messageId={row.id}>
-                {row.thread?.message.task ? (
+                ),
+              <MessageScrollerItem key={id} messageId={id}>
+                {message.task ? (
                   <Message align="start">
                     <MessageContent>
                       <ThreadItem
-                        message={row.thread.message}
-                        task={row.thread.message.task}
-                        replies={row.thread.replies}
+                        message={message}
+                        task={message.task}
+                        replies={replies}
                       />
                     </MessageContent>
                   </Message>
                 ) : (
-                  <Message align={row.own ? "end" : "start"}>
-                    <MessageContent>
-                      <Bubble
-                        align={row.own ? "end" : "start"}
-                        variant={row.own ? "default" : "muted"}
-                      >
-                        <BubbleContent className={row.own ? ownBubble : ""}>
-                          <Markdown>{row.text}</Markdown>
-                        </BubbleContent>
-                      </Bubble>
-                      {row.thread && row.thread.replies > 0 && (
-                        <MessageFooter>
-                          <Link
-                            to="."
-                            search={{ thread: row.thread.message.id }}
-                            className={buttonVariants({
-                              variant: "link",
-                              size: "xs",
-                              className: "px-0",
-                            })}
-                          >
-                            {row.thread.replies}{" "}
-                            {row.thread.replies === 1 ? "reply" : "replies"}
-                          </Link>
-                        </MessageFooter>
-                      )}
-                      {row.failed && (
-                        <MessageFooter className="gap-1">
-                          Failed to send
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            aria-label="Retry"
-                            onClick={() =>
-                              mutate({ id: row.id, ...to, text: row.text })
-                            }
-                          >
-                            <RotateCw />
-                          </Button>
-                        </MessageFooter>
-                      )}
-                    </MessageContent>
-                  </Message>
+                  <ChatBubble
+                    own={message.by.actor === me.actor}
+                    text={message.text}
+                  >
+                    {replies > 0 && (
+                      <MessageFooter>
+                        <Link
+                          to="."
+                          search={{ thread: message.id }}
+                          className={buttonVariants({
+                            variant: "link",
+                            size: "xs",
+                            className: "px-0",
+                          })}
+                        >
+                          {replies} {replies === 1 ? "reply" : "replies"}
+                        </Link>
+                      </MessageFooter>
+                    )}
+                  </ChatBubble>
                 )}
-              </MessageScrollerItem>
-            </Fragment>
+              </MessageScrollerItem>,
+            ];
+          })}
+          {unsent.map(({ status, post }) => (
+            <MessageScrollerItem key={post.id} messageId={post.id}>
+              <ChatBubble own text={post.text}>
+                {status === "error" && (
+                  <MessageFooter className="gap-1">
+                    Failed to send
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label="Retry"
+                      onClick={() => mutate({ ...post, ...to })}
+                    >
+                      <RotateCw />
+                    </Button>
+                  </MessageFooter>
+                )}
+              </ChatBubble>
+            </MessageScrollerItem>
           ))}
         </MessageScrollerContent>
       </MessageScrollerViewport>
