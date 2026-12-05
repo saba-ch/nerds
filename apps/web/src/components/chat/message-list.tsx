@@ -2,7 +2,6 @@ import { useMutation, useMutationState, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { ThreadSummaryView } from "@vercel/board";
 import { RotateCw } from "lucide-react";
-import type { ReactNode } from "react";
 import type { PostTo } from "@/api/board";
 import { Markdown } from "@/components/chat/markdown";
 import { ThreadItem } from "@/components/threads/thread-item";
@@ -30,30 +29,6 @@ import { createPostMutation, meQuery } from "@/queries/board";
 
 const ownBubble =
   "[&_[data-streamdown=link]]:text-primary-foreground [&_[data-streamdown=table-wrapper]]:text-foreground";
-
-function ChatBubble({
-  own,
-  text,
-  children,
-}: {
-  own: boolean;
-  text: string;
-  children?: ReactNode;
-}) {
-  const align = own ? "end" : "start";
-  return (
-    <Message align={align}>
-      <MessageContent>
-        <Bubble align={align} variant={own ? "default" : "muted"}>
-          <BubbleContent className={own ? ownBubble : ""}>
-            <Markdown>{text}</Markdown>
-          </BubbleContent>
-        </Bubble>
-        {children}
-      </MessageContent>
-    </Message>
-  );
-}
 
 export function MessageList({
   to,
@@ -116,59 +91,74 @@ export function MessageList({
               </Button>
             </MessageScrollerItem>
           )}
-          {threads.map(({ message, replies }) => (
-            <MessageScrollerItem key={message.id} messageId={message.id}>
-              {message.task ? (
-                <Message align="start">
-                  <MessageContent>
-                    <ThreadItem
-                      message={message}
-                      task={message.task}
-                      replies={replies}
-                    />
-                  </MessageContent>
-                </Message>
-              ) : (
-                <ChatBubble
-                  own={message.by.actor === me.actor}
-                  text={message.text}
-                >
-                  {replies > 0 && (
-                    <MessageFooter>
-                      <Link
-                        to="."
-                        search={{ thread: message.id }}
-                        className={buttonVariants({
-                          variant: "link",
-                          size: "xs",
-                          className: "px-0",
-                        })}
-                      >
-                        {replies} {replies === 1 ? "reply" : "replies"}
-                      </Link>
-                    </MessageFooter>
-                  )}
-                </ChatBubble>
-              )}
-            </MessageScrollerItem>
-          ))}
+          {threads.map(({ message, replies }) => {
+            const own = message.by.actor === me.actor;
+            const align = own ? "end" : "start";
+            return (
+              <MessageScrollerItem key={message.id} messageId={message.id}>
+                {message.task ? (
+                  <Message align="start">
+                    <MessageContent>
+                      <ThreadItem
+                        message={message}
+                        task={message.task}
+                        replies={replies}
+                      />
+                    </MessageContent>
+                  </Message>
+                ) : (
+                  <Message align={align}>
+                    <MessageContent>
+                      <Bubble align={align} variant={own ? "default" : "muted"}>
+                        <BubbleContent className={own ? ownBubble : ""}>
+                          <Markdown>{message.text}</Markdown>
+                        </BubbleContent>
+                      </Bubble>
+                      {replies > 0 && (
+                        <MessageFooter>
+                          <Link
+                            to="."
+                            search={{ thread: message.id }}
+                            className={buttonVariants({
+                              variant: "link",
+                              size: "xs",
+                              className: "px-0",
+                            })}
+                          >
+                            {replies} {replies === 1 ? "reply" : "replies"}
+                          </Link>
+                        </MessageFooter>
+                      )}
+                    </MessageContent>
+                  </Message>
+                )}
+              </MessageScrollerItem>
+            );
+          })}
           {unsent.map(({ status, post }) => (
             <MessageScrollerItem key={post.id} messageId={post.id}>
-              <ChatBubble own text={post.text}>
-                {status === "error" && (
-                  <MessageFooter className="gap-1">
-                    Failed to send
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label="Retry"
-                      onClick={() => mutate({ ...post, ...to })}
-                    >
-                      <RotateCw />
-                    </Button>
-                  </MessageFooter>
-                )}
-              </ChatBubble>
+              <Message align="end">
+                <MessageContent>
+                  <Bubble align="end" variant="default">
+                    <BubbleContent className={ownBubble}>
+                      <Markdown>{post.text}</Markdown>
+                    </BubbleContent>
+                  </Bubble>
+                  {status === "error" && (
+                    <MessageFooter className="gap-1">
+                      Failed to send
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label="Retry"
+                        onClick={() => mutate({ ...post, ...to })}
+                      >
+                        <RotateCw />
+                      </Button>
+                    </MessageFooter>
+                  )}
+                </MessageContent>
+              </Message>
             </MessageScrollerItem>
           ))}
         </MessageScrollerContent>
