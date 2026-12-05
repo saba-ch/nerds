@@ -34,6 +34,5 @@ export async function threadAgent(state: HarnessWorkflowState, thread: string) {
     sandboxSession: await createLocalNetworkSandboxSession({
       sandboxId: `thread-${thread}`,
     }),
-    timeSliceSeconds: 120,
   });
 }
