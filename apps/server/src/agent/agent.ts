@@ -51,6 +51,5 @@ export async function agent(state: HarnessWorkflowState) {
     sandboxSession: await createLocalNetworkSandboxSession({
       sandboxId: `channel-${state.sessionId}`,
     }),
-    timeSliceSeconds: 120,
   });
 }
