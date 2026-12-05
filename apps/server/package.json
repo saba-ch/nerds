@@ -27,6 +27,7 @@
     "@workflow/world-postgres": "5.5.1",
     "ai": "7.0.186",
     "better-auth": "1.7.28",
+    "dockerode": "5.0.1",
     "drizzle-orm": "1.0.0-rc.6",
     "hono": "4.13.23",
     "pg": "8.23.1",
@@ -35,6 +36,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@types/dockerode": "4.0.2",
     "@types/pg": "8.23.1",
     "@workflow/builders": "5.1.7",
     "drizzle-kit": "1.0.0-rc.6",

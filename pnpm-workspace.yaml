@@ -13,6 +13,8 @@ allowBuilds:
   "@mongodb-js/zstd": false
   "@swc/core": false
   cbor-extract: false
+  cpu-features: false
   esbuild: true
   node-liblzma: false
   protobufjs: false
+  ssh2: false
