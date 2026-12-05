@@ -2,6 +2,7 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { ListTodo } from "lucide-react";
 import * as z from "zod";
+import { channelThreads, useBoard } from "@/chat/store";
 import { Composer } from "@/components/chat/composer";
 import { MessageList } from "@/components/chat/message-list";
 import { Orb } from "@/components/chat/orb";
@@ -32,9 +33,8 @@ function Channel() {
     ...postsQuery(channel),
     enabled: feedHasCursor,
   });
-  const threads = posts.data?.pages
-    .flatMap((page) => page.threads)
-    .toSorted((a, b) => a.message.createdAt.localeCompare(b.message.createdAt));
+  const board = useBoard();
+  const threads = posts.isSuccess ? channelThreads(board, channel) : undefined;
   const working = Boolean(
     threads?.some(
       (thread) => thread.message.labels.working || thread.last?.labels.working,

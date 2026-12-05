@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { threadReplies, useBoard } from "@/chat/store";
 import { Composer } from "@/components/chat/composer";
 import { MessageList } from "@/components/chat/message-list";
 import { SidePanel } from "@/components/chat/side-panel";
@@ -6,19 +7,22 @@ import { MessageScrollerProvider } from "@/components/ui/message-scroller";
 import { threadQuery } from "@/queries/board";
 
 export function ThreadPanel({ id }: { id: string }) {
-  const { data: thread } = useQuery(threadQuery(id));
+  const { isSuccess } = useQuery(threadQuery(id));
+  const board = useBoard();
+  const root = board.messages[id];
+  const replies = isSuccess ? threadReplies(board, id) : undefined;
 
   return (
-    <SidePanel title={thread?.message.text}>
+    <SidePanel title={root?.text}>
       <MessageScrollerProvider autoScroll>
         <MessageList
           to={{ re: id }}
-          threads={thread?.replies.map((message) => ({
+          threads={replies?.map((message) => ({
             message,
             replies: 0,
             last: null,
           }))}
-          working={Boolean(thread?.message.labels["thread.working"])}
+          working={Boolean(root?.labels["thread.working"])}
         />
         <div className="px-4 pt-2 pb-4">
           <Composer to={{ re: id }} />
