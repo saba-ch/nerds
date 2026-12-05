@@ -4,6 +4,7 @@ import {
 } from "@ai-sdk/workflow-harness";
 import { createHook } from "workflow";
 import { agent } from "../agent/agent";
+import { createEvent } from "../agent/event";
 import { getSession, upsertSession } from "../agent/session";
 
 export async function channel(name: string) {
@@ -12,10 +13,15 @@ export async function channel(name: string) {
     token: `channel:${name}`,
   });
   for await (const post of posts) {
+    const prompt = `[${post.id}] ${post.author}: ${post.text}`;
+    await createEvent({
+      sessionId: name,
+      content: [{ type: "text", text: prompt }],
+    });
     const resumeFrom = await getSession(name);
     let state = createHarnessWorkflowState({
       sessionId: name,
-      prompt: `[${post.id}] ${post.author}: ${post.text}`,
+      prompt,
       resumeFrom,
     });
     do {

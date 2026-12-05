@@ -4,6 +4,7 @@ import {
 } from "@ai-sdk/workflow-harness";
 import { createHook } from "workflow";
 import { resumeHook } from "workflow/api";
+import { createEvent } from "../agent/event";
 import { getSession, upsertSession } from "../agent/session";
 import { blockTask, claimTask } from "../agent/task";
 import { threadAgent } from "../agent/thread";
@@ -27,6 +28,10 @@ export async function thread(
   while (true) {
     try {
       const claim = await claimTask(id);
+      await createEvent({
+        sessionId: `thread:${id}`,
+        content: [{ type: "text", text: prompt }],
+      });
       const resumeFrom = await getSession(`thread:${id}`);
       let state = createHarnessWorkflowState({
         sessionId: `thread:${id}`,
