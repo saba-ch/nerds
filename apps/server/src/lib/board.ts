@@ -7,6 +7,7 @@ import { HookConflictError } from "workflow/errors";
 import { auth } from "./auth";
 import { pool } from "./db";
 import { env } from "./env";
+import { WebProvider } from "./web-provider";
 
 export const backend = postgres({
   pool,
@@ -43,6 +44,12 @@ export const team = board({
       kind: "person",
       handle: session.user.username,
     };
+  },
+  sync: {
+    web: new WebProvider(async (sync) => {
+      if (sync.direction === "out" && sync.target === null)
+        await sync.start(`${sync.message.channel}:${sync.message.id}`);
+    }),
   },
   watch: {
     channel: {
