@@ -1,8 +1,9 @@
-import { useMutation, useMutationState, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { ThreadSummaryView } from "@vercel/board";
 import { RotateCw } from "lucide-react";
 import type { PostTo } from "@/api/board";
+import type { Pending } from "@/chat/store";
 import { Markdown } from "@/components/chat/markdown";
 import { TypingDots } from "@/components/chat/typing-dots";
 import { ThreadItem } from "@/components/threads/thread-item";
@@ -34,11 +35,13 @@ const ownBubble =
 export function MessageList({
   to,
   threads,
+  pending,
   working,
   older,
 }: {
   to: PostTo;
   threads: ThreadSummaryView[] | undefined;
+  pending: Pending[];
   working: boolean;
   older?: {
     hasNextPage: boolean;
@@ -47,24 +50,11 @@ export function MessageList({
   };
 }) {
   const { data: me } = useQuery(meQuery);
-  const createPost = createPostMutation(to);
-  const { mutate } = useMutation(createPost);
-  const sends = useMutationState({
-    filters: { mutationKey: createPost.mutationKey },
-    select: (mutation) => ({
-      status: mutation.state.status,
-      post: mutation.state.variables as { id: string; text: string },
-    }),
-  });
+  const { mutate } = useMutation(createPostMutation);
 
   if (!threads || !me) return <div className="flex-1" />;
 
-  const landed = new Set(threads.map((thread) => thread.message.thread));
-  const unsent = [
-    ...new Map(sends.map((send) => [send.post.id, send])).values(),
-  ].filter((send) => send.status !== "success" && !landed.has(send.post.id));
-
-  if (threads.length === 0 && unsent.length === 0 && !working)
+  if (threads.length === 0 && pending.length === 0 && !working)
     return (
       <Empty>
         <EmptyHeader>
@@ -139,7 +129,7 @@ export function MessageList({
               </MessageScrollerItem>
             );
           })}
-          {unsent.map(({ status, post }) => (
+          {pending.map((post) => (
             <MessageScrollerItem key={post.id} messageId={post.id}>
               <Message align="end">
                 <MessageContent>
@@ -148,14 +138,16 @@ export function MessageList({
                       <Markdown>{post.text}</Markdown>
                     </BubbleContent>
                   </Bubble>
-                  {status === "error" && (
+                  {post.failed && (
                     <MessageFooter className="gap-1">
                       Failed to send
                       <Button
                         variant="ghost"
                         size="icon-sm"
                         aria-label="Retry"
-                        onClick={() => mutate({ ...post, ...to })}
+                        onClick={() =>
+                          mutate({ id: post.id, text: post.text, ...to })
+                        }
                       >
                         <RotateCw />
                       </Button>

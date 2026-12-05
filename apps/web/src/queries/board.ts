@@ -12,9 +12,16 @@ import {
   listChannels,
   listPosts,
   listTasks,
-  type PostTo,
 } from "@/api/board";
-import { addMessages, addPost, addThreads, useBoard } from "@/chat/store";
+import {
+  addMessages,
+  addPending,
+  addPost,
+  addThreads,
+  dropPending,
+  failPending,
+  useBoard,
+} from "@/chat/store";
 
 export const meQuery = queryOptions({
   queryKey: ["board", "me"],
@@ -57,14 +64,17 @@ export const threadQuery = (id: string) =>
     },
   });
 
-export const createPostMutation = (to: PostTo) =>
-  mutationOptions({
-    mutationKey: ["board", "post", to],
-    mutationFn: createPost,
-    gcTime: Number.POSITIVE_INFINITY,
-    onSuccess: ({ message }) =>
-      useBoard.setState((board) => addPost(board, message)),
-  });
+export const createPostMutation = mutationOptions({
+  mutationFn: createPost,
+  onMutate: (post) => useBoard.setState((board) => addPending(board, post)),
+  onSuccess: ({ message }, post) =>
+    useBoard.setState((board) => {
+      const withoutSent = dropPending(board, post.id);
+      return addPost(withoutSent, message);
+    }),
+  onError: (_error, post) =>
+    useBoard.setState((board) => failPending(board, post.id)),
+});
 
 export const tasksQuery = queryOptions({
   queryKey: ["board", "tasks"],

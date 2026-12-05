@@ -2,10 +2,13 @@ import type { MessageView } from "@vercel/board";
 import { expect, test } from "vitest";
 import {
   addMessages,
+  addPending,
   addPost,
   addThreads,
   type Board,
   channelThreads,
+  dropPending,
+  failPending,
   threadReplies,
 } from "./store";
 
@@ -26,7 +29,7 @@ const message = (
     createdAt: new Date(Date.UTC(2026, 11, 1, 10, 0, Number(id))).toISOString(),
   }) as MessageView;
 
-const empty: Board = { messages: {}, threads: {} };
+const empty: Board = { messages: {}, threads: {}, pending: [] };
 const view = (board: Board) =>
   channelThreads(board, "general").map(
     (thread) =>
@@ -147,4 +150,62 @@ test("another channel's threads are not listed", () => {
   expect(view(addPost(addPost(empty, message("1", 1)), other))).toEqual([
     "1v1 replies=0 last=-v-",
   ]);
+});
+
+const said = (id: string, re: string | null, text: string, thread: string) =>
+  ({ ...message(id, Number(id), re), text, thread }) as MessageView;
+
+const reply = { id: "r1", re: "1", text: "ok" };
+const pendingReply = { ...reply, failed: false };
+
+const sending = addPending(addPost(empty, message("1", 1)), reply);
+
+test("a reply the feed brings before the board answers the post replaces the pending one", () => {
+  const fed = addPost(sending, said("2", "1", "ok", "t1"));
+  expect(fed.pending).toEqual([]);
+  const answered = addPost(dropPending(fed, "r1"), said("2", "1", "ok", "t1"));
+  expect(answered.pending).toEqual([]);
+  expect(view(answered)).toEqual(["1v1 replies=1 last=2v2"]);
+});
+
+test("a reply the board answers before the feed brings it replaces the pending one", () => {
+  const answered = addPost(
+    dropPending(sending, "r1"),
+    said("2", "1", "ok", "t1"),
+  );
+  expect(answered.pending).toEqual([]);
+  const fed = addPost(answered, said("2", "1", "ok", "t1"));
+  expect(view(fed)).toEqual(["1v1 replies=1 last=2v2"]);
+});
+
+test("a failed send stays, and sending it again clears the failure", () => {
+  const refused = failPending(sending, "r1");
+  expect(refused.pending).toEqual([{ ...reply, failed: true }]);
+  const fed = addPost(refused, said("2", "1", "ok", "t1"));
+  expect(fed.pending).toEqual([{ ...reply, failed: true }]);
+  expect(addPending(fed, reply).pending).toEqual([pendingReply]);
+});
+
+test("a reply saying something else, or in another thread, leaves the pending one", () => {
+  const fed = addPost(
+    addPost(sending, said("2", "1", "no", "t1")),
+    said("3", "9", "ok", "t9"),
+  );
+  expect(fed.pending).toEqual([pendingReply]);
+});
+
+test("a reply with a mention the board rewrote still replaces the pending one", () => {
+  const typed = { id: "r2", re: "1", text: "ask @ada" };
+  const fed = addPost(
+    addPending(sending, typed),
+    said("2", "1", "ask @[actor-7]", "t1"),
+  );
+  expect(fed.pending).toEqual([pendingReply]);
+});
+
+test("a post the feed brings replaces the pending one with its id", () => {
+  const post = { id: "p1", channel: "general", text: "hello" };
+  const fed = addPost(addPending(empty, post), said("4", null, "hello", "p1"));
+  expect(fed.pending).toEqual([]);
+  expect(view(fed)).toEqual(["4v4 replies=0 last=-v-"]);
 });

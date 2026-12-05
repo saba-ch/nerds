@@ -14,7 +14,7 @@ import { createPostMutation } from "@/queries/board";
 export function Composer({ to }: { to: PostTo }) {
   const [text, setText] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
-  const { mutate } = useMutation(createPostMutation(to));
+  const { mutate } = useMutation(createPostMutation);
   const { scrollToEnd } = useMessageScroller();
   const canSend = text.trim().length > 0;
   const label = "re" in to ? "Reply" : "Message";

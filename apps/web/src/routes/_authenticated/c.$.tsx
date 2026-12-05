@@ -35,6 +35,9 @@ function Channel() {
   });
   const board = useBoard();
   const threads = posts.isSuccess ? channelThreads(board, channel) : undefined;
+  const pending = board.pending.filter(
+    (post) => "channel" in post && post.channel === channel,
+  );
   const working = Boolean(
     threads?.some(
       (thread) => thread.message.labels.working || thread.last?.labels.working,
@@ -64,6 +67,7 @@ function Channel() {
             key={channel}
             to={{ channel }}
             threads={threads}
+            pending={pending}
             working={working}
             older={posts}
           />

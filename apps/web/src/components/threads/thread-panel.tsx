@@ -11,6 +11,9 @@ export function ThreadPanel({ id }: { id: string }) {
   const board = useBoard();
   const root = board.messages[id];
   const replies = isSuccess ? threadReplies(board, id) : undefined;
+  const pending = board.pending.filter(
+    (post) => "re" in post && post.re === id,
+  );
 
   return (
     <SidePanel title={root?.text}>
@@ -22,6 +25,7 @@ export function ThreadPanel({ id }: { id: string }) {
             replies: 0,
             last: null,
           }))}
+          pending={pending}
           working={Boolean(root?.labels["thread.working"])}
         />
         <div className="px-4 pt-2 pb-4">
