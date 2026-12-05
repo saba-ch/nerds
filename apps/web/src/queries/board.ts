@@ -14,7 +14,6 @@ import {
   listTasks,
   type PostTo,
 } from "@/api/board";
-import { onMessage } from "@/chat/feed";
 import { addMessages, addPost, addThreads, useBoard } from "@/chat/store";
 
 export const meQuery = queryOptions({
@@ -63,10 +62,8 @@ export const createPostMutation = (to: PostTo) =>
     mutationKey: ["board", "post", to],
     mutationFn: createPost,
     gcTime: Number.POSITIVE_INFINITY,
-    onSuccess: ({ message }, _post, _onMutateResult, { client }) => {
-      useBoard.setState((board) => addPost(board, message));
-      return onMessage(client, "message.posted", message);
-    },
+    onSuccess: ({ message }) =>
+      useBoard.setState((board) => addPost(board, message)),
   });
 
 export const tasksQuery = queryOptions({
@@ -78,9 +75,6 @@ export const createTaskMutation = mutationOptions({
   mutationFn: createTask,
   onSuccess: ({ task }, _task, _onMutateResult, { client }) => {
     useBoard.setState((board) => addPost(board, task));
-    return Promise.all([
-      client.invalidateQueries({ queryKey: tasksQuery.queryKey }),
-      onMessage(client, "message.posted", task),
-    ]);
+    return client.invalidateQueries({ queryKey: tasksQuery.queryKey });
   },
 });
