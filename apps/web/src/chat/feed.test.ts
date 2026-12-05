@@ -131,7 +131,7 @@ const counts = (posts: { pages: ThreadsPage[] } | undefined) =>
   );
 
 test("a reply counts on its root and becomes its last", () => {
-  const next = updateReplies(posts, "message.posted", reply("5", 5, "five"));
+  const next = updateReplies(posts, reply("5", 5, "five"));
   expect(counts(next)).toEqual([
     [
       [1, "5"],
@@ -145,16 +145,28 @@ test("a reply counts on its root and becomes its last", () => {
 });
 
 test("a reply already counted is not counted again", () => {
-  const once = updateReplies(posts, "message.posted", reply("5", 5, "five"));
-  expect(updateReplies(once, "message.posted", reply("5", 5, "five"))).toBe(
-    once,
-  );
+  const once = updateReplies(posts, reply("5", 5, "five"));
+  expect(updateReplies(once, reply("5", 5, "five"))).toBe(once);
 });
 
-test("an edited reply is not counted", () => {
-  expect(updateReplies(posts, "message.edited", reply("5", 5, "five"))).toBe(
-    posts,
-  );
+test("a higher version replaces the last reply and is not counted", () => {
+  const once = updateReplies(posts, reply("5", 5, "five"));
+  const next = updateReplies(once, {
+    ...reply("5", 6, "five"),
+    labels: { working: "true" },
+  });
+  expect(counts(next)).toEqual(counts(once));
+  expect(next?.pages[0]?.threads[0]?.last?.labels).toEqual({ working: "true" });
+});
+
+test("a lower version never replaces a higher last reply", () => {
+  const changed = updateReplies(posts, reply("5", 6, "five"));
+  expect(updateReplies(changed, reply("5", 5, "five"))).toBe(changed);
+});
+
+test("a change to a reply from before the last is not counted", () => {
+  const once = updateReplies(posts, reply("5", 5, "five"));
+  expect(updateReplies(once, reply("4", 6, "four"))).toBe(once);
 });
 
 const channels = {

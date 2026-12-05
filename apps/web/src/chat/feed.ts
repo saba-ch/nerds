@@ -65,14 +65,20 @@ export const updatePosts = (
 
 export const updateReplies = (
   posts: InfiniteData<ThreadsPage> | undefined,
-  type: BoardEventView["type"],
   reply: MessageView,
 ) => {
-  if (!posts || type !== "message.posted") return posts;
+  if (!posts) return posts;
   const root = posts.pages
     .flatMap((page) => page.threads)
     .find((thread) => thread.message.id === reply.re);
-  if (!root || (root.last && root.last.createdAt >= reply.createdAt))
+  if (!root) return posts;
+  const held = root.last?.id === reply.id;
+  if (
+    root.last &&
+    (held
+      ? root.last.version >= reply.version
+      : root.last.createdAt >= reply.createdAt)
+  )
     return posts;
   return {
     ...posts,
@@ -80,7 +86,11 @@ export const updateReplies = (
       ...page,
       threads: page.threads.map((thread) => {
         if (thread !== root) return thread;
-        return { ...thread, replies: thread.replies + 1, last: reply };
+        return {
+          ...thread,
+          replies: held ? thread.replies : thread.replies + 1,
+          last: reply,
+        };
       }),
     })),
   };
@@ -91,17 +101,19 @@ export const onMessage = async (
   type: BoardEventView["type"],
   message: MessageView,
 ) => {
-  if (message.re)
-    await client.invalidateQueries({
-      queryKey: threadQuery(message.re).queryKey,
-    });
+  await client.invalidateQueries({
+    queryKey: threadQuery(message.re ?? message.id).queryKey,
+  });
   const { queryKey } = postsQuery(message.channel);
-  const update = message.re ? updateReplies : updatePosts;
+  const update = (posts: InfiniteData<ThreadsPage> | undefined) =>
+    message.re
+      ? updateReplies(posts, message)
+      : updatePosts(posts, type, message);
   const held = client.getQueryData(queryKey);
-  if (held && update(held, type, message) === held) return;
+  if (held && update(held) === held) return;
   const fetching = client.isFetching({ queryKey }) > 0;
   if (fetching) await client.cancelQueries({ queryKey });
-  client.setQueryData(queryKey, (posts) => update(posts, type, message));
+  client.setQueryData(queryKey, update);
   if (fetching) client.invalidateQueries({ queryKey });
 };
 
