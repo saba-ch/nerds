@@ -18,6 +18,7 @@ export function ThreadPanel({ id }: { id: string }) {
             replies: 0,
             last: null,
           }))}
+          working={Boolean(thread?.message.labels["thread.working"])}
         />
         <div className="px-4 pt-2 pb-4">
           <Composer to={{ re: id }} />

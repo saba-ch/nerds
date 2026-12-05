@@ -32,6 +32,14 @@ function Channel() {
     ...postsQuery(channel),
     enabled: feedHasCursor,
   });
+  const threads = posts.data?.pages
+    .flatMap((page) => page.threads)
+    .toSorted((a, b) => a.message.createdAt.localeCompare(b.message.createdAt));
+  const working = Boolean(
+    threads?.some(
+      (thread) => thread.message.labels.working || thread.last?.labels.working,
+    ),
+  );
 
   return (
     <div className="flex h-svh">
@@ -55,11 +63,8 @@ function Channel() {
           <MessageList
             key={channel}
             to={{ channel }}
-            threads={posts.data?.pages
-              .flatMap((page) => page.threads)
-              .toSorted((a, b) =>
-                a.message.createdAt.localeCompare(b.message.createdAt),
-              )}
+            threads={threads}
+            working={working}
             older={posts}
           />
           <div className="mx-auto w-full max-w-3xl px-4 pt-2 pb-4">

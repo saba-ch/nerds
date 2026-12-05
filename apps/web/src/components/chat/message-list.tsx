@@ -4,6 +4,7 @@ import type { ThreadSummaryView } from "@vercel/board";
 import { RotateCw } from "lucide-react";
 import type { PostTo } from "@/api/board";
 import { Markdown } from "@/components/chat/markdown";
+import { TypingDots } from "@/components/chat/typing-dots";
 import { ThreadItem } from "@/components/threads/thread-item";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -33,10 +34,12 @@ const ownBubble =
 export function MessageList({
   to,
   threads,
+  working,
   older,
 }: {
   to: PostTo;
   threads: ThreadSummaryView[] | undefined;
+  working: boolean;
   older?: {
     hasNextPage: boolean;
     isFetchingNextPage: boolean;
@@ -61,7 +64,7 @@ export function MessageList({
     ...new Map(sends.map((send) => [send.post.id, send])).values(),
   ].filter((send) => send.status !== "success" && !landed.has(send.post.id));
 
-  if (threads.length === 0 && unsent.length === 0)
+  if (threads.length === 0 && unsent.length === 0 && !working)
     return (
       <Empty>
         <EmptyHeader>
@@ -114,7 +117,7 @@ export function MessageList({
                           <Markdown>{message.text}</Markdown>
                         </BubbleContent>
                       </Bubble>
-                      {replies > 0 && (
+                      {(replies > 0 || message.labels["thread.working"]) && (
                         <MessageFooter>
                           <Link
                             to="."
@@ -126,6 +129,7 @@ export function MessageList({
                             })}
                           >
                             {replies} {replies === 1 ? "reply" : "replies"}
+                            {message.labels["thread.working"] && <TypingDots />}
                           </Link>
                         </MessageFooter>
                       )}
@@ -161,6 +165,19 @@ export function MessageList({
               </Message>
             </MessageScrollerItem>
           ))}
+          {working && (
+            <MessageScrollerItem>
+              <Message align="start">
+                <MessageContent>
+                  <Bubble variant="muted">
+                    <BubbleContent>
+                      <TypingDots />
+                    </BubbleContent>
+                  </Bubble>
+                </MessageContent>
+              </Message>
+            </MessageScrollerItem>
+          )}
         </MessageScrollerContent>
       </MessageScrollerViewport>
       <MessageScrollerButton />
