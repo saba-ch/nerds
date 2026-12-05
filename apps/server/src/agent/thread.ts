@@ -6,13 +6,16 @@ import {
 } from "@ai-sdk/workflow-harness";
 import { env } from "../lib/env";
 import { threadInstructions } from "./instructions";
-import { createLocalNetworkSandboxSession } from "./sandbox";
+import { createNetworkSandboxSession } from "./sandbox";
 import { noReply } from "./tools/no-reply";
 import { reply } from "./tools/reply";
 
 export async function threadAgent(state: HarnessWorkflowState, thread: string) {
   "use step";
-  return runHarnessAgentStep({
+  const sandboxSession = await createNetworkSandboxSession({
+    sandboxId: `thread-${thread}`,
+  });
+  const next = await runHarnessAgentStep({
     agent: new HarnessAgent({
       harness: createPi({
         auth: { AI_GATEWAY_API_KEY: env.AI_GATEWAY_API_KEY },
@@ -31,8 +34,9 @@ export async function threadAgent(state: HarnessWorkflowState, thread: string) {
       toolsContext: { reply: { thread } },
     }),
     state,
-    sandboxSession: await createLocalNetworkSandboxSession({
-      sandboxId: `thread-${thread}`,
-    }),
+    sandboxSession,
   });
+  if (next.status === "ready_for_next_step") return next;
+  await sandboxSession.stop();
+  return next;
 }

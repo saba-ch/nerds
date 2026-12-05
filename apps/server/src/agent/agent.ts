@@ -6,7 +6,7 @@ import {
 } from "@ai-sdk/workflow-harness";
 import { env } from "../lib/env";
 import { instructions } from "./instructions";
-import { createLocalNetworkSandboxSession } from "./sandbox";
+import { createNetworkSandboxSession } from "./sandbox";
 import { createTask } from "./tools/create-task";
 import { fetchThread } from "./tools/fetch-thread";
 import { listTasks } from "./tools/list-tasks";
@@ -17,7 +17,10 @@ import { startThread } from "./tools/start-thread";
 
 export async function agent(state: HarnessWorkflowState) {
   "use step";
-  return runHarnessAgentStep({
+  const sandboxSession = await createNetworkSandboxSession({
+    sandboxId: `channel-${state.sessionId}`,
+  });
+  const next = await runHarnessAgentStep({
     agent: new HarnessAgent({
       harness: createPi({
         auth: { AI_GATEWAY_API_KEY: env.AI_GATEWAY_API_KEY },
@@ -48,8 +51,9 @@ export async function agent(state: HarnessWorkflowState) {
       },
     }),
     state,
-    sandboxSession: await createLocalNetworkSandboxSession({
-      sandboxId: `channel-${state.sessionId}`,
-    }),
+    sandboxSession,
   });
+  if (next.status === "ready_for_next_step") return next;
+  await sandboxSession.stop();
+  return next;
 }

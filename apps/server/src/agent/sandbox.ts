@@ -11,6 +11,7 @@ import {
   type Experimental_SandboxSession as SandboxSession,
 } from "@ai-sdk/provider-utils";
 import { env } from "../lib/env";
+import { createDockerNetworkSandboxSession } from "./sandbox-docker";
 
 export async function createLocalNetworkSandboxSession({
   sandboxId,
@@ -150,3 +151,8 @@ export async function createLocalNetworkSandboxSession({
   };
   return session;
 }
+
+export const createNetworkSandboxSession = {
+  local: createLocalNetworkSandboxSession,
+  docker: createDockerNetworkSandboxSession,
+}[env.SANDBOX_KIND];

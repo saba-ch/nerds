@@ -14,6 +14,7 @@ import {
   type Experimental_SandboxSession as SandboxSession,
 } from "@ai-sdk/provider-utils";
 import Docker from "dockerode";
+import { env } from "../lib/env";
 
 // The scripts are @ai-sdk/sandbox-vercel's (Apache-2.0). They exit 3 for a
 // missing path and 4 for a path of the wrong type.
@@ -85,7 +86,7 @@ export async function createDockerNetworkSandboxSession({
   await docker
     .createContainer({
       name: `nerds-sandbox-${sandboxId}`,
-      Image: "nerds-sandbox",
+      Image: env.SANDBOX_DOCKER_IMAGE,
       Cmd: ["sleep", "infinity"],
       User: "node",
       WorkingDir: "/home/node/workspace",
@@ -112,7 +113,7 @@ export async function createDockerNetworkSandboxSession({
       (error) => {
         if (error.statusCode === 404)
           throw new Error(
-            "The image nerds-sandbox is missing. Run pnpm sandbox:build.",
+            `The image ${env.SANDBOX_DOCKER_IMAGE} is missing. Run pnpm sandbox:build.`,
             { cause: error },
           );
         if (error.statusCode !== 409) throw error;
