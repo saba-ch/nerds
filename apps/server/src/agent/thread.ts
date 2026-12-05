@@ -2,7 +2,7 @@ import { HarnessAgent } from "@ai-sdk/harness/agent";
 import { createPi } from "@ai-sdk/harness-pi";
 import {
   type HarnessWorkflowState,
-  runHarnessAgentTimeSlice,
+  runHarnessAgentStep,
 } from "@ai-sdk/workflow-harness";
 import { env } from "../lib/env";
 import { threadInstructions } from "./instructions";
@@ -12,7 +12,7 @@ import { reply } from "./tools/reply";
 
 export async function threadAgent(state: HarnessWorkflowState, thread: string) {
   "use step";
-  return runHarnessAgentTimeSlice({
+  return runHarnessAgentStep({
     agent: new HarnessAgent({
       harness: createPi({
         auth: { AI_GATEWAY_API_KEY: env.AI_GATEWAY_API_KEY },
