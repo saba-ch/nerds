@@ -22,6 +22,7 @@ Each agent (a channel's and every thread's) has a shell and a folder of its own 
 
 - `local` (the default): a folder under `SANDBOX_DIR` on the server's machine. Commands run as the server's user, so an agent can read whatever the server can, its secrets included.
 - `docker`: a container per agent, from the image `pnpm sandbox:build` makes. It runs only while the agent's turn runs; the agent's files stay in a Docker volume named `nerds-sandbox-<id>`. Commands run as the user `node`, with no capabilities, at most 2 GB of memory, 2 CPUs and 1024 processes. The agent reaches the internet, not other agents' containers and not services that listen on the machine's `127.0.0.1`. It does reach services that listen on `0.0.0.0` and the cloud metadata address. To give agents other tools, set `SANDBOX_DOCKER_IMAGE` to an image of your own that has bash and a user `node` owning `/home/node/workspace`.
+- `vercel`: a [Vercel Sandbox](https://vercel.com/docs/vercel-sandbox) per agent, named by the agent's id in the Vercel project this folder is linked to. Run `vercel link` and `vercel env pull` here first; the server reads the `VERCEL_OIDC_TOKEN` they write to `.env.local`, which lasts 12 hours. The sandbox runs only while the agent's turn runs; its whole disk is saved in a snapshot at Vercel when the turn ends and restored on the next turn. Commands run as the user `vercel-sandbox`, which has sudo, on 2 CPUs and 4 GB of memory.
 
 ## Structure
 
