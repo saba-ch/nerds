@@ -4,6 +4,8 @@ import {
   type HarnessWorkflowState,
   runHarnessAgentTimeSlice,
 } from "@ai-sdk/workflow-harness";
+import { db } from "../lib/db";
+import { agentEvent } from "../lib/db/schema";
 import { env } from "../lib/env";
 import { instructions } from "./instructions";
 import { createLocalNetworkSandboxSession } from "./sandbox";
@@ -45,6 +47,11 @@ export async function agent(state: HarnessWorkflowState) {
         post_message: { channel: state.sessionId },
         create_task: { channel: state.sessionId },
         list_tasks: { channel: state.sessionId },
+      },
+      onStepEnd: async ({ content }) => {
+        await db
+          .insert(agentEvent)
+          .values({ sessionId: state.sessionId, content });
       },
     }),
     state,
