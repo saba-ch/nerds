@@ -6,6 +6,7 @@ import type {
   ThreadsPage,
 } from "@vercel/board";
 import { boardUrl } from "@/api/board";
+import { addMessages, addPost, useBoard } from "@/chat/store";
 import {
   channelsQuery,
   postsQuery,
@@ -136,10 +137,13 @@ export const openFeed = (client: QueryClient, after: string) => {
       client.setQueryData(channelsQuery.queryKey, (channels) =>
         updateChannels(channels, event.payload.channel),
       );
-    if (event.message) {
-      onMessage(client, event.type, event.message);
-      client.invalidateQueries({ queryKey: tasksQuery.queryKey });
-    }
+    const { message } = event;
+    if (!message) return;
+    if (event.type === "message.posted")
+      useBoard.setState((board) => addPost(board, message));
+    else useBoard.setState((board) => addMessages(board, [message]));
+    onMessage(client, event.type, message);
+    client.invalidateQueries({ queryKey: tasksQuery.queryKey });
   });
   return feed;
 };
