@@ -27,7 +27,9 @@ export async function thread(
   "use workflow";
   const prompts = createHook<string>({ token: `thread:${id}` });
   while (true) {
-    await label(id, { set: { "thread.working": "true" } });
+    await label(id, {
+      set: { "thread.working": "true", "thread.typing": "true" },
+    });
     try {
       const claim = await claimTask(id);
       await createEvent({
@@ -54,7 +56,7 @@ export async function thread(
         text: "turn failed",
       });
     } finally {
-      await label(id, { unset: ["thread.working"] });
+      await label(id, { unset: ["thread.working", "thread.typing"] });
     }
     prompt = await prompts;
   }
