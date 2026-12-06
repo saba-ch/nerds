@@ -21,14 +21,6 @@ export async function agent(state: HarnessWorkflowState) {
     agent: new HarnessAgent({
       harness: createPi({
         auth: { AI_GATEWAY_API_KEY: env.AI_GATEWAY_API_KEY },
-        extensionFactories: [
-          (pi) => {
-            pi.on("tool_call", (event) => {
-              if (event.toolName === "no_reply")
-                return { block: true, terminate: true };
-            });
-          },
-        ],
       }),
       model: "anthropic/claude-sonnet-5.5",
       instructions,
