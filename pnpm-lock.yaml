@@ -221,6 +221,9 @@ importers:
       '@vercel/board':
         specifier: 0.57.0
         version: 0.57.0(@vercel/queue@0.11.1)(pg@8.23.1)
+      '@vercel/sandbox':
+        specifier: 3.9.1
+        version: 3.9.1
       '@workflow/world-postgres':
         specifier: 5.5.1
         version: 5.5.1(@types/pg@8.23.1)(kysely@0.29.9)(sql.js@1.17.0)(supports-color@8.1.1)(typescript@7.0.2)

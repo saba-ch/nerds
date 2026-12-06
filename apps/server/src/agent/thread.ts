@@ -14,10 +14,8 @@ import { reply } from "./tools/reply";
 
 export async function threadAgent(state: HarnessWorkflowState, thread: string) {
   "use step";
-  const isFirstStep = state.resumeFrom == null && state.continueFrom == null;
   const sandboxSession = await createNetworkSandboxSession({
     sandboxId: `thread-${thread}`,
-    isFirstStep,
   });
   const next = await runHarnessAgentStep({
     agent: new HarnessAgent({

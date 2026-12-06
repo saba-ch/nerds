@@ -10,10 +10,8 @@ import {
   type Experimental_SandboxProcess as SandboxProcess,
   type Experimental_SandboxSession as SandboxSession,
 } from "@ai-sdk/provider-utils";
-import {
-  createVercelNetworkSandboxSession,
-  resumeVercelNetworkSandboxSession,
-} from "@ai-sdk/sandbox-vercel";
+import { createVercelNetworkSandboxSessionFromNativeSandbox } from "@ai-sdk/sandbox-vercel";
+import { Sandbox } from "@vercel/sandbox";
 import { env } from "../lib/env";
 import { createDockerNetworkSandboxSession } from "./sandbox-docker";
 
@@ -159,18 +157,14 @@ export async function createLocalNetworkSandboxSession({
 export const createNetworkSandboxSession = {
   local: createLocalNetworkSandboxSession,
   docker: createDockerNetworkSandboxSession,
-  vercel: ({
-    sandboxId,
-    isFirstStep,
-  }: {
-    sandboxId: string;
-    isFirstStep: boolean;
-  }) => {
-    if (isFirstStep)
-      return createVercelNetworkSandboxSession({
-        sandboxId,
-        keepLastSnapshots: { count: 1, deleteEvicted: true },
-      });
-    return resumeVercelNetworkSandboxSession({ sandboxId });
+  vercel: async ({ sandboxId }: { sandboxId: string }) => {
+    const sandbox = await Sandbox.getOrCreate({
+      name: sandboxId,
+      resume: true,
+      runtime: "node24",
+      timeout: 30 * 60 * 1000,
+      keepLastSnapshots: { count: 1, deleteEvicted: true },
+    });
+    return createVercelNetworkSandboxSessionFromNativeSandbox(sandbox);
   },
 }[env.SANDBOX_KIND];
