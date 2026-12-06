@@ -6,7 +6,7 @@ import { agentEvent } from "../../lib/db/schema";
 
 export const listEvents = tool({
   description:
-    "Read what an agent did in one session, oldest first. A thread's session id is thread:<thread id>; a channel's main agent's is the channel's name. An event is the prompt that started a turn or one step of the agent, and holds parts: text, tool-call (with its input), tool-result (its output) or tool-error. One line per part, starting with the event's id and time. Long parts are cut short; get_event gives an event whole. A step is listed once it has ended. To read on, pass the last event id you saw as after.",
+    "Read what an agent did in one session, oldest first. A thread's session id is thread:<thread id>; a channel's main agent's is the channel's name. An event is the prompt that started a turn or one step of the agent, and holds parts: text, tool-call, tool-result or tool-error. One line per part: the event's id, its time and the part as stored, cut at 300 characters; get_event gives an event whole. A step is listed once it has ended. To read on, pass the last event id you saw as after.",
   inputSchema: z.object({
     session_id: z.string(),
     type: z
@@ -34,20 +34,10 @@ export const listEvents = tool({
     const lines = events.flatMap((event) =>
       event.content
         .filter((part) => !type || part.type === type)
-        .map((part) => {
-          const text = part.type === "text" ? part.text : undefined;
-          const input = part.type === "tool-call" ? part.input : undefined;
-          const output = part.type === "tool-result" ? part.output : undefined;
-          const error = part.type === "tool-error" ? part.error : undefined;
-          const value = (
-            text ?? JSON.stringify(input ?? output ?? error ?? part)
-          ).replaceAll("\n", " ");
-          const shown =
-            value.length > 300
-              ? `${value.slice(0, 300)}… (${value.length} characters; get_event ${event.id} gives the event whole)`
-              : value;
-          return `[${event.id}] ${event.at.toISOString()} ${part.type}${"toolName" in part ? ` ${part.toolName}` : ""}: ${shown}`;
-        }),
+        .map(
+          (part) =>
+            `[${event.id}] ${event.at.toISOString()} ${JSON.stringify(part).slice(0, 300)}`,
+        ),
     );
     const end =
       events.length < limit
