@@ -61,28 +61,10 @@ export const dropPending = (board: Board, id: string): Board => {
   return { ...board, pending };
 };
 
-// From the board's guide to building a UI: the board writes a typed @ada that names one actor as @[their-id].
-const unmentioned = (text: string) =>
-  text.replace(/@(\[[^\]\s]*\]|[\w./-]*)/g, "@");
-
-// A post's message has the post's id as its thread. A reply's has no id of ours,
-// so it is matched as the board's guide does: in the same thread, with the same text.
-const landed = (board: Board, message: MessageView) =>
-  board.pending.find((post) => {
-    if ("channel" in post) return post.id === message.thread;
-    if (post.failed) return false;
-    if (post.re !== message.re) return false;
-    return unmentioned(post.text) === unmentioned(message.text);
-  });
-
 export const addPost = (board: Board, message: MessageView): Board => {
-  const sent = landed(board, message);
-  const pending = board.pending.filter((post) => post !== sent);
-  const withoutSent = { ...board, pending };
-  if (message.re) return addMessages(withoutSent, [message]);
-  if (withoutSent.threads[message.id])
-    return addMessages(withoutSent, [message]);
-  return addThreads(withoutSent, [{ message, replies: 0, last: null }]);
+  if (message.re) return addMessages(board, [message]);
+  if (board.threads[message.id]) return addMessages(board, [message]);
+  return addThreads(board, [{ message, replies: 0, last: null }]);
 };
 
 export const threadReplies = (board: Board, id: string): MessageView[] => {
