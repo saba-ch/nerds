@@ -91,10 +91,19 @@ export const team = board({
           event.actor?.kind !== "person"
         )
           return;
-        await resumeHook(
-          `thread:${event.message.re}`,
-          `[${event.message.id}] ${event.actor.handle}: ${event.message.text}`,
-        );
+        const { message } = await team.thread(event.message.re, { limit: 1 });
+        const token = `thread:${message.id}`;
+        const prompt = `[${event.message.id}] ${event.actor.handle}: ${event.message.text}`;
+        try {
+          await start(
+            { workflowId: "workflow//./src/workflows/thread//thread" },
+            [message.id, message.channel, message.text, prompt],
+            { experimental_hook: { token } },
+          );
+        } catch (error) {
+          if (!HookConflictError.is(error)) throw error;
+          await resumeHook(token, prompt);
+        }
       },
     },
     task: {
