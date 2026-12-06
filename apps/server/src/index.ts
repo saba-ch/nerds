@@ -1,4 +1,5 @@
 import { serve } from "@hono/node-server";
+import { getRun } from "workflow/api";
 import { app } from "./app";
 import { backend, team } from "./lib/board";
 import { pool } from "./lib/db";
@@ -15,6 +16,15 @@ try {
     "Cannot connect to the database. Is Postgres running (pnpm db:up) and is DATABASE_URL right?",
   );
   process.exit(1);
+}
+
+while (true) {
+  const { data } = await world.runs.list({
+    status: "running",
+    resolveData: "none",
+  });
+  if (data.length === 0) break;
+  for (const run of data) await getRun(run.runId).cancel();
 }
 
 await team.createChannel("general");
