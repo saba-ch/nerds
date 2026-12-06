@@ -14,7 +14,7 @@ export async function channel(name: string) {
     token: `channel:${name}`,
   });
   for await (const post of posts) {
-    await label(post.id, { set: { working: "true" } });
+    await label(post.id, { set: { working: "true", typing: "true" } });
     try {
       const prompt = `[${post.id}] ${post.author}: ${post.text}`;
       await createEvent({
@@ -28,12 +28,12 @@ export async function channel(name: string) {
         resumeFrom,
       });
       do {
-        state = await agent(state);
+        state = await agent(state, post.id);
       } while (state.status === "ready_for_next_step");
       if (state.resumeFrom) await upsertSession(name, state.resumeFrom);
       finalizeHarnessWorkflow(state);
     } finally {
-      await label(post.id, { unset: ["working"] });
+      await label(post.id, { unset: ["working", "typing"] });
     }
   }
 }
