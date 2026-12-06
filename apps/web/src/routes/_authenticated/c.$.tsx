@@ -38,6 +38,11 @@ function Channel() {
   const pending = board.pending.filter(
     (post) => "channel" in post && post.channel === channel,
   );
+  const working = Boolean(
+    threads?.some(
+      (thread) => thread.message.labels.working || thread.last?.labels.working,
+    ),
+  );
   const typing = Boolean(
     threads?.some(
       (thread) => thread.message.labels.typing || thread.last?.labels.typing,
@@ -48,7 +53,7 @@ function Channel() {
     <div className="flex h-svh">
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="relative flex h-13 shrink-0 items-center justify-center">
-          <Orb />
+          <Orb animate={working} />
           <Link
             to="."
             search={{ tasks: true }}

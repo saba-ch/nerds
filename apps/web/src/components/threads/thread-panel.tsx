@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { threadReplies, useBoard } from "@/chat/store";
 import { Composer } from "@/components/chat/composer";
 import { MessageList } from "@/components/chat/message-list";
+import { Orb } from "@/components/chat/orb";
 import { SidePanel } from "@/components/chat/side-panel";
 import { MessageScrollerProvider } from "@/components/ui/message-scroller";
 import { threadQuery } from "@/queries/board";
@@ -17,6 +18,9 @@ export function ThreadPanel({ id }: { id: string }) {
 
   return (
     <SidePanel title={root?.text}>
+      <div className="flex shrink-0 justify-center pb-2">
+        <Orb animate={Boolean(root?.labels["thread.working"])} />
+      </div>
       <MessageScrollerProvider autoScroll>
         <MessageList
           to={{ re: id }}
