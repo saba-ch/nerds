@@ -11,10 +11,13 @@ import { instructions } from "./instructions";
 import { createNetworkSandboxSession } from "./sandbox";
 import { createTask } from "./tools/create-task";
 import { fetchThread } from "./tools/fetch-thread";
+import { getEvent } from "./tools/get-event";
+import { listEvents } from "./tools/list-events";
 import { listTasks } from "./tools/list-tasks";
 import { messageThread } from "./tools/message-thread";
 import { noReply } from "./tools/no-reply";
 import { postMessage } from "./tools/post-message";
+import { searchSessions } from "./tools/search-sessions";
 import { startThread } from "./tools/start-thread";
 
 export async function agent(state: HarnessWorkflowState) {
@@ -37,6 +40,9 @@ export async function agent(state: HarnessWorkflowState) {
         fetch_thread: fetchThread,
         create_task: createTask,
         list_tasks: listTasks,
+        search_sessions: searchSessions,
+        list_events: listEvents,
+        get_event: getEvent,
       },
       toolsContext: {
         post_message: { channel: state.sessionId },
