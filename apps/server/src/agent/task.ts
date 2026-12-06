@@ -1,13 +1,18 @@
+import { createHmac } from "node:crypto";
 import { team } from "../lib/board";
+import { env } from "../lib/env";
 
 export async function claimTask(id: string) {
   "use step";
   const { message } = await team.thread(id, { limit: 1 });
   if (!message.task) return null;
   await team.as("nerds-agent").tasks.unblock(id);
-  const { epoch, token } = await team
+  const token = createHmac("sha256", env.BETTER_AUTH_SECRET)
+    .update(`thread:${id}`)
+    .digest("base64url");
+  const { epoch } = await team
     .as("nerds-agent")
-    .tasks.claim(id, { lease: 3600 });
+    .tasks.claim(id, { lease: 3600, token });
   return { epoch, token };
 }
 
