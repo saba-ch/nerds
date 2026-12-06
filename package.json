@@ -14,6 +14,7 @@
     "db:down": "docker compose down",
     "db:generate": "pnpm --filter @nerds/server db:generate",
     "db:migrate": "pnpm --filter @nerds/server db:migrate",
+    "sandbox:build": "docker build -t nerds-sandbox apps/server/sandbox",
     "lint": "biome check",
     "format": "biome check --write",
     "typecheck": "pnpm -r run typecheck",
