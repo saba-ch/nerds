@@ -21,7 +21,7 @@ const schema = z.object({
     .default("http://localhost:3000"),
   WEB_ORIGIN: z.url({ protocol: /^https?$/ }).default("http://localhost:5173"),
   BOARD_FILES_DIR: z.string().min(1).default("data/board-files"),
-  SANDBOX_KIND: z.enum(["local", "docker"]).default("local"),
+  SANDBOX_KIND: z.enum(["local", "docker", "vercel"]).default("local"),
   SANDBOX_DIR: z.string().min(1).default("data/sandboxes"),
   SANDBOX_DOCKER_IMAGE: z.string().min(1).default("nerds-sandbox"),
   AI_GATEWAY_API_KEY: z.string("must be set (a Vercel AI Gateway key)").min(1),
