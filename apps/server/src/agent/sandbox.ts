@@ -159,11 +159,18 @@ export async function createLocalNetworkSandboxSession({
 export const createNetworkSandboxSession = {
   local: createLocalNetworkSandboxSession,
   docker: createDockerNetworkSandboxSession,
-  vercel: ({ sandboxId }: { sandboxId: string }) =>
-    resumeVercelNetworkSandboxSession({ sandboxId }).catch(() =>
-      createVercelNetworkSandboxSession({
+  vercel: ({
+    sandboxId,
+    isFirstStep,
+  }: {
+    sandboxId: string;
+    isFirstStep: boolean;
+  }) => {
+    if (isFirstStep)
+      return createVercelNetworkSandboxSession({
         sandboxId,
         keepLastSnapshots: { count: 1, deleteEvicted: true },
-      }),
-    ),
+      });
+    return resumeVercelNetworkSandboxSession({ sandboxId });
+  },
 }[env.SANDBOX_KIND];

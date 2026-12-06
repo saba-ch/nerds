@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { dirname } from "node:path";
+import type { HarnessV1NetworkSandboxSession } from "@ai-sdk/harness";
 import {
   createVercelNetworkSandboxSession,
   resumeVercelNetworkSandboxSession,
@@ -8,18 +9,25 @@ import { afterAll, describe, expect, test, vi } from "vitest";
 import { createLocalNetworkSandboxSession } from "./sandbox";
 import { createDockerNetworkSandboxSession } from "./sandbox-docker";
 
-const kinds: [string, typeof createLocalNetworkSandboxSession][] = [
+const kinds: [
+  string,
+  (options: {
+    sandboxId: string;
+    isFirstStep: boolean;
+  }) => Promise<HarnessV1NetworkSandboxSession>,
+][] = [
   ["local", createLocalNetworkSandboxSession],
   ["docker", createDockerNetworkSandboxSession],
   [
     "vercel",
-    ({ sandboxId }) =>
-      resumeVercelNetworkSandboxSession({ sandboxId }).catch(() =>
-        createVercelNetworkSandboxSession({
+    ({ sandboxId, isFirstStep }) => {
+      if (isFirstStep)
+        return createVercelNetworkSandboxSession({
           sandboxId,
           keepLastSnapshots: { count: 1, deleteEvicted: true },
-        }),
-      ),
+        });
+      return resumeVercelNetworkSandboxSession({ sandboxId });
+    },
   ],
 ];
 
@@ -27,7 +35,10 @@ describe.each(
   kinds.filter(([kind]) => kind !== "vercel" || process.env.VERCEL_OIDC_TOKEN),
 )("%s", async (kind, createNetworkSandboxSession) => {
   const sandboxId = `test-${randomUUID()}`;
-  const session = await createNetworkSandboxSession({ sandboxId });
+  const session = await createNetworkSandboxSession({
+    sandboxId,
+    isFirstStep: true,
+  });
 
   afterAll(() => session.destroy());
 
@@ -90,14 +101,20 @@ describe.each(
     },
   );
 
-  test("creating the same sandbox id again finds its files", async () => {
-    const again = await createNetworkSandboxSession({ sandboxId });
+  test("a later step with the same sandbox id finds its files", async () => {
+    const again = await createNetworkSandboxSession({
+      sandboxId,
+      isFirstStep: false,
+    });
     expect(await again.readTextFile({ path: "notes/a.txt" })).toBe("hello");
   });
 
-  test("after a stop, creating the same sandbox id finds its files", async () => {
+  test("after a stop, a later step with the same sandbox id finds its files", async () => {
     await session.stop();
-    const again = await createNetworkSandboxSession({ sandboxId });
+    const again = await createNetworkSandboxSession({
+      sandboxId,
+      isFirstStep: false,
+    });
     const text = await again.readTextFile({ path: "notes/a.txt" });
     expect(text).toBe("hello");
   });
