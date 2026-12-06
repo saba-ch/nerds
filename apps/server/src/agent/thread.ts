@@ -4,6 +4,8 @@ import {
   type HarnessWorkflowState,
   runHarnessAgentStep,
 } from "@ai-sdk/workflow-harness";
+import { db } from "../lib/db";
+import { agentEvent } from "../lib/db/schema";
 import { env } from "../lib/env";
 import { threadInstructions } from "./instructions";
 import { createLocalNetworkSandboxSession } from "./sandbox";
@@ -29,6 +31,11 @@ export async function threadAgent(state: HarnessWorkflowState, thread: string) {
       instructions: threadInstructions,
       tools: { reply, no_reply: noReply },
       toolsContext: { reply: { thread } },
+      onStepEnd: async ({ content }) => {
+        await db
+          .insert(agentEvent)
+          .values({ sessionId: state.sessionId, content });
+      },
     }),
     state,
     sandboxSession: await createLocalNetworkSandboxSession({
