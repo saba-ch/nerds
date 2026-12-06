@@ -1,6 +1,6 @@
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { ListTodo } from "lucide-react";
+import { ListTodo, Square } from "lucide-react";
 import * as z from "zod";
 import { channelThreads, useBoard } from "@/chat/store";
 import { Composer } from "@/components/chat/composer";
@@ -8,9 +8,10 @@ import { MessageList } from "@/components/chat/message-list";
 import { Orb } from "@/components/chat/orb";
 import { TasksPanel } from "@/components/tasks/tasks-panel";
 import { ThreadPanel } from "@/components/threads/thread-panel";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { MessageScrollerProvider } from "@/components/ui/message-scroller";
 import { channelsQuery, postsQuery } from "@/queries/board";
+import { stopTurnMutation } from "@/queries/stop";
 
 export const Route = createFileRoute("/_authenticated/c/$")({
   validateSearch: z.object({
@@ -33,6 +34,7 @@ function Channel() {
     ...postsQuery(channel),
     enabled: feedHasCursor,
   });
+  const { mutate: stop } = useMutation(stopTurnMutation);
   const board = useBoard();
   const threads = posts.isSuccess ? channelThreads(board, channel) : undefined;
   const pending = board.pending.filter(
@@ -54,6 +56,17 @@ function Channel() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="relative flex h-13 shrink-0 items-center justify-center">
           <Orb animate={working} />
+          {working && (
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Stop"
+              className="absolute translate-x-8"
+              onClick={() => stop(channel)}
+            >
+              <Square />
+            </Button>
+          )}
           <Link
             to="."
             search={{ tasks: true }}

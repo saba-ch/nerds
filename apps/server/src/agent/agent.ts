@@ -1,9 +1,6 @@
+import type { HarnessV1ResumeSessionState } from "@ai-sdk/harness";
 import { HarnessAgent } from "@ai-sdk/harness/agent";
 import { createPi } from "@ai-sdk/harness-pi";
-import {
-  type HarnessWorkflowState,
-  runHarnessAgentStep,
-} from "@ai-sdk/workflow-harness";
 import { db } from "../lib/db";
 import { agentEvent } from "../lib/db/schema";
 import { env } from "../lib/env";
@@ -20,45 +17,55 @@ import { postMessage } from "./tools/post-message";
 import { searchSessions } from "./tools/search-sessions";
 import { startThread } from "./tools/start-thread";
 
-export async function agent(state: HarnessWorkflowState, message: string) {
+export async function agent(
+  channel: string,
+  message: string,
+  prompt: string,
+  resumeFrom: HarnessV1ResumeSessionState | undefined,
+  abortSignal: AbortSignal,
+) {
   "use step";
   const sandboxSession = await createNetworkSandboxSession({
-    sandboxId: `channel-${state.sessionId}`,
+    sandboxId: `channel-${channel}`,
   });
-  const next = await runHarnessAgentStep({
-    agent: new HarnessAgent({
-      harness: createPi({
-        auth: { AI_GATEWAY_API_KEY: env.AI_GATEWAY_API_KEY },
-      }),
-      model: "anthropic/claude-sonnet-5.5",
-      instructions,
-      tools: {
-        post_message: postMessage,
-        no_reply: noReply,
-        start_thread: startThread,
-        message_thread: messageThread,
-        fetch_thread: fetchThread,
-        create_task: createTask,
-        list_tasks: listTasks,
-        search_sessions: searchSessions,
-        list_events: listEvents,
-        get_event: getEvent,
-      },
-      toolsContext: {
-        post_message: { channel: state.sessionId, message },
-        create_task: { channel: state.sessionId },
-        list_tasks: { channel: state.sessionId },
-      },
-      onStepEnd: async ({ content }) => {
-        await db
-          .insert(agentEvent)
-          .values({ sessionId: state.sessionId, content });
-      },
+  const harnessAgent = new HarnessAgent({
+    harness: createPi({
+      auth: { AI_GATEWAY_API_KEY: env.AI_GATEWAY_API_KEY },
     }),
-    state,
+    model: "anthropic/claude-sonnet-5.5",
+    instructions,
+    tools: {
+      post_message: postMessage,
+      no_reply: noReply,
+      start_thread: startThread,
+      message_thread: messageThread,
+      fetch_thread: fetchThread,
+      create_task: createTask,
+      list_tasks: listTasks,
+      search_sessions: searchSessions,
+      list_events: listEvents,
+      get_event: getEvent,
+    },
+    toolsContext: {
+      post_message: { channel, message },
+      create_task: { channel },
+      list_tasks: { channel },
+    },
+    onStepEnd: async ({ content }) => {
+      await db.insert(agentEvent).values({ sessionId: channel, content });
+    },
+  });
+  const session = await harnessAgent.createSession({
+    sessionId: channel,
+    resumeFrom,
     sandboxSession,
   });
-  if (next.status === "ready_for_next_step") return next;
+  const result = await harnessAgent.stream({ session, prompt, abortSignal });
+  const errors = [];
+  for await (const part of result.stream) {
+    if (part.type === "error") errors.push(part.error);
+  }
+  const resumeState = await session.detach();
   await sandboxSession.stop();
-  return next;
+  return { resumeState, failed: errors.length > 0 };
 }
