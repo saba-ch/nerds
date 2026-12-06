@@ -19,10 +19,7 @@ try {
 }
 
 while (true) {
-  const { data } = await world.runs.list({
-    status: "running",
-    resolveData: "none",
-  });
+  const { data } = await world.runs.list({ status: "running" });
   if (data.length === 0) break;
   for (const run of data) await getRun(run.runId).cancel();
 }
