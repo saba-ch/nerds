@@ -134,7 +134,17 @@ export const team = board({
         )
           return;
         const { message } = await team.thread(event.message.re, { limit: 1 });
-        await resumeHook(`channel:${event.message.channel}`, {
+        const token = `channel:${event.message.channel}`;
+        try {
+          await start(
+            { workflowId: "workflow//./src/workflows/channel//channel" },
+            [event.message.channel],
+            { experimental_hook: { token } },
+          );
+        } catch (error) {
+          if (!HookConflictError.is(error)) throw error;
+        }
+        await resumeHook(token, {
           id: event.message.id,
           author: `thread "${message.text}" (${message.id})`,
           text: event.message.text,
