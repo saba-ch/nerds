@@ -26,7 +26,7 @@ export function ThreadPanel({ id }: { id: string }) {
             last: null,
           }))}
           pending={pending}
-          working={Boolean(root?.labels["thread.working"])}
+          typing={Boolean(root?.labels["thread.typing"])}
         />
         <div className="px-4 pt-2 pb-4">
           <Composer to={{ re: id }} />

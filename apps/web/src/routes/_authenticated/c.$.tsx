@@ -38,9 +38,9 @@ function Channel() {
   const pending = board.pending.filter(
     (post) => "channel" in post && post.channel === channel,
   );
-  const working = Boolean(
+  const typing = Boolean(
     threads?.some(
-      (thread) => thread.message.labels.working || thread.last?.labels.working,
+      (thread) => thread.message.labels.typing || thread.last?.labels.typing,
     ),
   );
 
@@ -68,7 +68,7 @@ function Channel() {
             to={{ channel }}
             threads={threads}
             pending={pending}
-            working={working}
+            typing={typing}
             older={posts}
           />
           <div className="mx-auto w-full max-w-3xl px-4 pt-2 pb-4">

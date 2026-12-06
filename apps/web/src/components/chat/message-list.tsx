@@ -36,13 +36,13 @@ export function MessageList({
   to,
   threads,
   pending,
-  working,
+  typing,
   older,
 }: {
   to: PostTo;
   threads: ThreadSummaryView[] | undefined;
   pending: Pending[];
-  working: boolean;
+  typing: boolean;
   older?: {
     hasNextPage: boolean;
     isFetchingNextPage: boolean;
@@ -54,7 +54,7 @@ export function MessageList({
 
   if (!threads || !me) return <div className="flex-1" />;
 
-  if (threads.length === 0 && pending.length === 0 && !working)
+  if (threads.length === 0 && pending.length === 0 && !typing)
     return (
       <Empty>
         <EmptyHeader>
@@ -107,7 +107,7 @@ export function MessageList({
                           <Markdown>{message.text}</Markdown>
                         </BubbleContent>
                       </Bubble>
-                      {(replies > 0 || message.labels["thread.working"]) && (
+                      {(replies > 0 || message.labels["thread.typing"]) && (
                         <MessageFooter>
                           <Link
                             to="."
@@ -119,7 +119,7 @@ export function MessageList({
                             })}
                           >
                             {replies} {replies === 1 ? "reply" : "replies"}
-                            {message.labels["thread.working"] && <TypingDots />}
+                            {message.labels["thread.typing"] && <TypingDots />}
                           </Link>
                         </MessageFooter>
                       )}
@@ -157,7 +157,7 @@ export function MessageList({
               </Message>
             </MessageScrollerItem>
           ))}
-          {working && (
+          {typing && (
             <MessageScrollerItem>
               <Message align="start">
                 <MessageContent>

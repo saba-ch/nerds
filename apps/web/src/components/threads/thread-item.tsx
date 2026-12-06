@@ -35,7 +35,7 @@ export function ThreadItem({
           <CardDescription>
             {stateWords[task.state] ?? task.state} · {replies}{" "}
             {replies === 1 ? "reply" : "replies"}{" "}
-            {message.labels["thread.working"] && <TypingDots />}
+            {message.labels["thread.typing"] && <TypingDots />}
           </CardDescription>
         </CardHeader>
       </Card>
