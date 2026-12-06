@@ -1,7 +1,3 @@
-import {
-  createHarnessWorkflowState,
-  finalizeHarnessWorkflow,
-} from "@ai-sdk/workflow-harness";
 import { createHook } from "workflow";
 import { resumeHook } from "workflow/api";
 import { createEvent } from "../agent/event";
@@ -37,18 +33,16 @@ export async function thread(
         content: [{ type: "text", text: prompt }],
       });
       const resumeFrom = await getSession(`thread:${id}`);
-      let state = createHarnessWorkflowState({
-        sessionId: `thread:${id}`,
-        prompt,
-        resumeFrom,
-      });
-      do {
-        state = await threadAgent(state, id);
-      } while (state.status === "ready_for_next_step");
-      if (state.resumeFrom)
-        await upsertSession(`thread:${id}`, state.resumeFrom);
+      using stop = createHook({ token: `stop:thread:${id}` });
+      const controller = new AbortController();
+      const stopped = stop.then(() => true);
+      const turn = threadAgent(id, prompt, resumeFrom, controller.signal);
+      const abort = await Promise.race([turn.then(() => false), stopped]);
+      if (abort) controller.abort();
+      const { resumeState, failed } = await turn;
+      await upsertSession(`thread:${id}`, resumeState);
       if (claim) await blockTask(id, claim);
-      finalizeHarnessWorkflow(state);
+      if (failed) throw new Error("turn failed");
     } catch {
       await resumeChannel(channel, {
         id,
