@@ -12,6 +12,7 @@ export const stateWords: Partial<Record<TaskView["state"], string>> = {
   ready: "To do",
   claimed: "Working",
   blocked: "Waiting for you",
+  completed: "Done",
 };
 
 export function ThreadItem({
@@ -37,6 +38,7 @@ export function ThreadItem({
             {replies === 1 ? "reply" : "replies"}{" "}
             {message.labels["thread.typing"] && <TypingDots />}
           </CardDescription>
+          {task.result && <CardDescription>{task.result}</CardDescription>}
         </CardHeader>
       </Card>
     </Link>

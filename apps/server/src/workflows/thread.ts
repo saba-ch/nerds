@@ -36,7 +36,13 @@ export async function thread(
       using stop = createHook({ token: `stop:thread:${id}` });
       const controller = new AbortController();
       const stopped = stop.then(() => true);
-      const turn = threadAgent(id, prompt, resumeFrom, controller.signal);
+      const turn = threadAgent(
+        id,
+        prompt,
+        claim,
+        resumeFrom,
+        controller.signal,
+      );
       const abort = await Promise.race([turn.then(() => false), stopped]);
       if (abort) controller.abort();
       const { resumeState, failed } = await turn;
