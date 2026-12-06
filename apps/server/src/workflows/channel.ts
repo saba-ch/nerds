@@ -1,7 +1,3 @@
-import {
-  createHarnessWorkflowState,
-  finalizeHarnessWorkflow,
-} from "@ai-sdk/workflow-harness";
 import { createHook } from "workflow";
 import { agent } from "../agent/agent";
 import { createEvent } from "../agent/event";
@@ -22,16 +18,15 @@ export async function channel(name: string) {
         content: [{ type: "text", text: prompt }],
       });
       const resumeFrom = await getSession(name);
-      let state = createHarnessWorkflowState({
-        sessionId: name,
-        prompt,
-        resumeFrom,
-      });
-      do {
-        state = await agent(state, post.id);
-      } while (state.status === "ready_for_next_step");
-      if (state.resumeFrom) await upsertSession(name, state.resumeFrom);
-      finalizeHarnessWorkflow(state);
+      using stop = createHook({ token: `stop:${name}` });
+      const controller = new AbortController();
+      const stopped = stop.then(() => true);
+      const turn = agent(name, post.id, prompt, resumeFrom, controller.signal);
+      const abort = await Promise.race([turn.then(() => false), stopped]);
+      if (abort) controller.abort();
+      const { resumeState, failed } = await turn;
+      await upsertSession(name, resumeState);
+      if (failed) throw new Error("turn failed");
     } finally {
       await label(post.id, { unset: ["working", "typing"] });
     }

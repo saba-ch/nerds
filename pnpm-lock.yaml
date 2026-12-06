@@ -209,9 +209,6 @@ importers:
       '@ai-sdk/sandbox-vercel':
         specifier: 1.0.198
         version: 1.0.198(ws@8.23.1)(zod@4.6.7)
-      '@ai-sdk/workflow-harness':
-        specifier: 1.0.198
-        version: 1.0.198(workflow@5.8.1(@aws-sdk/credential-provider-web-identity@3.972.92)(dotenv@17.4.2)(jiti@2.7.0)(magic-string@1.4.5)(rolldown@1.3.4)(typescript@7.0.2)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0)))(ws@8.23.1))(ws@8.23.1)(zod@4.6.7)
       '@better-auth/drizzle-adapter':
         specifier: 1.7.28
         version: 1.7.28(@better-auth/core@1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(sql.js@1.17.0)(typebox@1.4.7)(zod@4.6.7))
@@ -414,12 +411,6 @@ packages:
   '@ai-sdk/sandbox-vercel@1.0.198':
     resolution: {integrity: sha512-RBRCRJAX4uk8d1lD5b2Z4dvW769ygwxXh3dq9BlOCDNXIqJ8MYz0NhuF0gbN/DYWI2T3lkTj8Q43UBmp+0/rXw==}
     engines: {node: '>=22'}
-
-  '@ai-sdk/workflow-harness@1.0.198':
-    resolution: {integrity: sha512-Mvg932ACRPCHWdvwOdsAp44Z6T3dl5K+gjS4s4jwYOpSA0gv4xoqawKDS+ih3KVnAwiHRrGDv12VEKI8vW3pxg==}
-    engines: {node: '>=22'}
-    peerDependencies:
-      workflow: ^5.1.0
 
   '@anthropic-ai/sdk@0.129.0':
     resolution: {integrity: sha512-MH7LB20kNpGLUpPTe2OG5XvL/KhX8HUO9XyBaFjgFk6TLS4Xjt0VPIuMKywe7POKKPslX+QxSlVok9e+8kG5Nw==}
@@ -5045,14 +5036,6 @@ snapshots:
     transitivePeerDependencies:
       - bare-abort-controller
       - react-native-b4a
-      - ws
-      - zod
-
-  '@ai-sdk/workflow-harness@1.0.198(workflow@5.8.1(@aws-sdk/credential-provider-web-identity@3.972.92)(dotenv@17.4.2)(jiti@2.7.0)(magic-string@1.4.5)(rolldown@1.3.4)(typescript@7.0.2)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0)))(ws@8.23.1))(ws@8.23.1)(zod@4.6.7)':
-    dependencies:
-      '@ai-sdk/harness': 1.0.198(ws@8.23.1)(zod@4.6.7)
-      workflow: 5.8.1(@aws-sdk/credential-provider-web-identity@3.972.92)(dotenv@17.4.2)(jiti@2.7.0)(magic-string@1.4.5)(rolldown@1.3.4)(typescript@7.0.2)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0)))(ws@8.23.1)
-    transitivePeerDependencies:
       - ws
       - zod
 
