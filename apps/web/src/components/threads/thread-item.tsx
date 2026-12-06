@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { MessageView, TaskView } from "@vercel/board";
+import { TypingDots } from "@/components/chat/typing-dots";
 import {
   Card,
   CardDescription,
@@ -33,7 +34,8 @@ export function ThreadItem({
           <CardTitle>{message.text}</CardTitle>
           <CardDescription>
             {stateWords[task.state] ?? task.state} · {replies}{" "}
-            {replies === 1 ? "reply" : "replies"}
+            {replies === 1 ? "reply" : "replies"}{" "}
+            {message.labels["thread.typing"] && <TypingDots />}
           </CardDescription>
         </CardHeader>
       </Card>

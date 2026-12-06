@@ -11,6 +11,7 @@ export const reply = tool({
     await team
       .as("nerds-agent")
       .reply(context.thread, { text, id: toolCallId });
+    await team.label(context.thread, { unset: ["thread.typing"] });
     return "Posted.";
   },
 });

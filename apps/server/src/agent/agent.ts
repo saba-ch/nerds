@@ -20,7 +20,7 @@ import { postMessage } from "./tools/post-message";
 import { searchSessions } from "./tools/search-sessions";
 import { startThread } from "./tools/start-thread";
 
-export async function agent(state: HarnessWorkflowState) {
+export async function agent(state: HarnessWorkflowState, message: string) {
   "use step";
   const sandboxSession = await createNetworkSandboxSession({
     sandboxId: `channel-${state.sessionId}`,
@@ -45,7 +45,7 @@ export async function agent(state: HarnessWorkflowState) {
         get_event: getEvent,
       },
       toolsContext: {
-        post_message: { channel: state.sessionId },
+        post_message: { channel: state.sessionId, message },
         create_task: { channel: state.sessionId },
         list_tasks: { channel: state.sessionId },
       },

@@ -12,9 +12,16 @@ import {
   listChannels,
   listPosts,
   listTasks,
-  type PostTo,
 } from "@/api/board";
-import { onMessage } from "@/chat/feed";
+import {
+  addMessages,
+  addPending,
+  addPost,
+  addThreads,
+  dropPending,
+  failPending,
+  useBoard,
+} from "@/chat/store";
 
 export const meQuery = queryOptions({
   queryKey: ["board", "me"],
@@ -36,7 +43,11 @@ export const createChannelMutation = mutationOptions({
 export const postsQuery = (channel: string) =>
   infiniteQueryOptions({
     queryKey: ["board", "posts", channel],
-    queryFn: ({ pageParam, signal }) => listPosts(channel, pageParam, signal),
+    queryFn: async ({ pageParam, signal }) => {
+      const page = await listPosts(channel, pageParam, signal);
+      useBoard.setState((board) => addThreads(board, page.threads));
+      return page;
+    },
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.older,
   });
@@ -44,17 +55,26 @@ export const postsQuery = (channel: string) =>
 export const threadQuery = (id: string) =>
   queryOptions({
     queryKey: ["board", "thread", id],
-    queryFn: ({ signal }) => getThread(id, signal),
+    queryFn: async ({ signal }) => {
+      const thread = await getThread(id, signal);
+      useBoard.setState((board) =>
+        addMessages(board, [thread.message, ...thread.replies]),
+      );
+      return thread;
+    },
   });
 
-export const createPostMutation = (to: PostTo) =>
-  mutationOptions({
-    mutationKey: ["board", "post", to],
-    mutationFn: createPost,
-    gcTime: Number.POSITIVE_INFINITY,
-    onSuccess: ({ message }, _post, _onMutateResult, { client }) =>
-      onMessage(client, "message.posted", message),
-  });
+export const createPostMutation = mutationOptions({
+  mutationFn: createPost,
+  onMutate: (post) => useBoard.setState((board) => addPending(board, post)),
+  onSuccess: ({ message }, post) =>
+    useBoard.setState((board) => {
+      const withoutSent = dropPending(board, post.id);
+      return addPost(withoutSent, message);
+    }),
+  onError: (_error, post) =>
+    useBoard.setState((board) => failPending(board, post.id)),
+});
 
 export const tasksQuery = queryOptions({
   queryKey: ["board", "tasks"],
@@ -63,9 +83,8 @@ export const tasksQuery = queryOptions({
 
 export const createTaskMutation = mutationOptions({
   mutationFn: createTask,
-  onSuccess: ({ task }, _task, _onMutateResult, { client }) =>
-    Promise.all([
-      client.invalidateQueries({ queryKey: tasksQuery.queryKey }),
-      onMessage(client, "message.posted", task),
-    ]),
+  onSuccess: ({ task }, _task, _onMutateResult, { client }) => {
+    useBoard.setState((board) => addPost(board, task));
+    return client.invalidateQueries({ queryKey: tasksQuery.queryKey });
+  },
 });

@@ -5,6 +5,7 @@ import {
 import { createHook } from "workflow";
 import { resumeHook } from "workflow/api";
 import { createEvent } from "../agent/event";
+import { label } from "../agent/label";
 import { getSession, upsertSession } from "../agent/session";
 import { blockTask, claimTask } from "../agent/task";
 import { threadAgent } from "../agent/thread";
@@ -26,6 +27,9 @@ export async function thread(
   "use workflow";
   const prompts = createHook<string>({ token: `thread:${id}` });
   while (true) {
+    await label(id, {
+      set: { "thread.working": "true", "thread.typing": "true" },
+    });
     try {
       const claim = await claimTask(id);
       await createEvent({
@@ -51,6 +55,8 @@ export async function thread(
         author: `thread "${title}" (${id})`,
         text: "turn failed",
       });
+    } finally {
+      await label(id, { unset: ["thread.working", "thread.typing"] });
     }
     prompt = await prompts;
   }
