@@ -4,6 +4,7 @@ import {
   queryOptions,
 } from "@tanstack/react-query";
 import {
+  completeTask,
   createChannel,
   createPost,
   createTask,
@@ -87,4 +88,8 @@ export const createTaskMutation = mutationOptions({
     useBoard.setState((board) => addPost(board, task));
     return client.invalidateQueries({ queryKey: tasksQuery.queryKey });
   },
+});
+
+export const completeTaskMutation = mutationOptions({
+  mutationFn: completeTask,
 });
