@@ -18,11 +18,12 @@ try {
   process.exit(1);
 }
 
-while (true) {
-  const { data } = await world.runs.list({ status: "running" });
-  if (data.length === 0) break;
-  for (const run of data) await getRun(run.runId).cancel();
-}
+const { data } = await world.runs.list({
+  status: "running",
+  resolveData: "none",
+  pagination: { limit: 1000 },
+});
+for (const run of data) await getRun(run.runId).cancel();
 
 await team.createChannel("general");
 
