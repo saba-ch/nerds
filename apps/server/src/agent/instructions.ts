@@ -30,3 +30,6 @@ export const threadInstructions = `You are working one job in its own thread. Th
 
 export const notPosted =
   "Your turn ended, but you called neither post_message nor no_reply, so nobody has seen anything you wrote. Carry on: finish the work and call post_message with the result, or call no_reply with a reason.";
+
+export const threadNotPosted =
+  "Your turn ended, but you called neither reply nor no_reply, so nobody has seen anything you wrote. Carry on: finish the work and call reply with the result, or call no_reply with a reason.";
