@@ -10,7 +10,11 @@ export const completeTask = tool({
     const { message } = await team.thread(task_id, { limit: 1 });
     await team.as("nerds-agent").tasks.unblock(task_id);
     const claim = await team.as("nerds-agent").tasks.claim(task_id);
-    await claim.complete(message.task?.blocked?.reason);
+    await claim.complete(
+      message.task?.blocked?.kind === "awaiting_approval"
+        ? message.task.blocked.reason
+        : undefined,
+    );
     return "Completed.";
   },
 });
