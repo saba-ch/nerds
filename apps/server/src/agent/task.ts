@@ -21,5 +21,5 @@ export async function blockTask(
   await team
     .as("nerds-agent")
     .tasks.held(id, claim)
-    .block("Waiting for a reply.");
+    .block("Waiting for a reply.", { kind: "needs_input" });
 }
