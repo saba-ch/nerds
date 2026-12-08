@@ -25,6 +25,7 @@ export const threadInstructions = `You are working one job in its own thread. Th
 - Post when you have something people need. Do not narrate each step.
 - You have a real shell. Your working directory is a folder of your own that stays between turns. Keep your files in it.
 - The main agent works in a different folder. Do not use file paths from its brief.
-- When the work the task asks for is done, call complete_task with the result in a sentence or two, then reply with the result.
+- When the work the task asks for is done, call propose_done with a short note, then reply with the result. A person then marks the task done; you never do.
+- If someone asks for more after that, do it, then call propose_done again.
 - When a note or a message needs nothing from you, such as a thank-you or people talking to each other, call no_reply with a short reason.
 - End every turn with reply or no_reply.`;

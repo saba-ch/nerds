@@ -6,8 +6,8 @@ import { agentEvent } from "../lib/db/schema";
 import { env } from "../lib/env";
 import { threadInstructions } from "./instructions";
 import { createNetworkSandboxSession } from "./sandbox";
-import { completeTask } from "./tools/complete-task";
 import { noReply } from "./tools/no-reply";
+import { proposeDone } from "./tools/propose-done";
 import { reply } from "./tools/reply";
 
 export async function threadAgent(
@@ -30,11 +30,11 @@ export async function threadAgent(
     tools: {
       reply,
       no_reply: noReply,
-      ...(claim && { complete_task: completeTask }),
+      ...(claim && { propose_done: proposeDone }),
     },
     toolsContext: {
       reply: { thread },
-      ...(claim && { complete_task: { thread, claim } }),
+      ...(claim && { propose_done: { thread, claim } }),
     },
     onStepEnd: async ({ content }) => {
       await db
