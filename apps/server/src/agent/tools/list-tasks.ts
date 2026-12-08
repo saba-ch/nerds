@@ -4,7 +4,7 @@ import { team } from "../../lib/board";
 
 export const listTasks = tool({
   description:
-    "List this channel's tasks, each with its state, and its result once completed.",
+    "List this channel's tasks, each with its state. A blocked one also says what it waits for, needs_input (a reply) or awaiting_approval (a person to mark it done), and its note; a completed one, its result.",
   inputSchema: z.object({}),
   contextSchema: z.object({ channel: z.string() }),
   execute: async (_input, { context }) => {
@@ -13,10 +13,16 @@ export const listTasks = tool({
       state: "all",
     });
     return tasks
-      .map(({ message }) => {
-        const line = `[${message.id}] ${message.text} (${message.task?.state})`;
-        return message.task?.result ? `${line} ${message.task.result}` : line;
-      })
+      .map(({ message }) =>
+        [
+          `[${message.id}] ${message.text} (${message.task?.state})`,
+          message.task?.blocked?.kind,
+          message.task?.blocked?.reason,
+          message.task?.result,
+        ]
+          .filter(Boolean)
+          .join(" "),
+      )
       .join("\n");
   },
 });
