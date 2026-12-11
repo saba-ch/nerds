@@ -3,6 +3,7 @@ import type {
   ChannelView,
   Me,
   MessageView,
+  TaskClaim,
   TasksPage,
   ThreadsPage,
   ThreadView,
@@ -52,3 +53,21 @@ export const createTask = (task: {
   id: string;
   text: string;
 }) => board.post("tasks", { json: task }).json<{ task: MessageView }>();
+
+export const completeTask = async ({
+  id,
+  result,
+}: {
+  id: string;
+  result: string;
+}) => {
+  await board.post(`tasks/${id}/unblock`);
+  const { claim } = await board
+    .post(`tasks/${id}/claim`, { json: {} })
+    .json<{ claim: TaskClaim }>();
+  return board
+    .post(`tasks/${id}/complete`, {
+      json: { epoch: claim.epoch, token: claim.token, result },
+    })
+    .json<{ task: MessageView }>();
+};

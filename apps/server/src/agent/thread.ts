@@ -7,11 +7,13 @@ import { env } from "../lib/env";
 import { threadInstructions } from "./instructions";
 import { createNetworkSandboxSession } from "./sandbox";
 import { noReply } from "./tools/no-reply";
+import { proposeDone } from "./tools/propose-done";
 import { reply } from "./tools/reply";
 
 export async function threadAgent(
   thread: string,
   prompt: string,
+  claim: { epoch: number; token: string } | null,
   resumeFrom: HarnessV1ResumeSessionState | undefined,
   abortSignal: AbortSignal,
 ) {
@@ -25,8 +27,15 @@ export async function threadAgent(
     }),
     model: "anthropic/claude-sonnet-5.5",
     instructions: threadInstructions,
-    tools: { reply, no_reply: noReply },
-    toolsContext: { reply: { thread } },
+    tools: {
+      reply,
+      no_reply: noReply,
+      ...(claim && { propose_done: proposeDone }),
+    },
+    toolsContext: {
+      reply: { thread },
+      ...(claim && { propose_done: { thread, claim } }),
+    },
     onStepEnd: async ({ content }) => {
       await db
         .insert(agentEvent)

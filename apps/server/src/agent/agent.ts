@@ -6,6 +6,7 @@ import { agentEvent } from "../lib/db/schema";
 import { env } from "../lib/env";
 import { instructions } from "./instructions";
 import { createNetworkSandboxSession } from "./sandbox";
+import { completeTask } from "./tools/complete-task";
 import { createTask } from "./tools/create-task";
 import { fetchThread } from "./tools/fetch-thread";
 import { getEvent } from "./tools/get-event";
@@ -42,6 +43,7 @@ export async function agent(
       fetch_thread: fetchThread,
       create_task: createTask,
       list_tasks: listTasks,
+      complete_task: completeTask,
       search_sessions: searchSessions,
       list_events: listEvents,
       get_event: getEvent,
