@@ -1,4 +1,5 @@
 import { serve } from "@hono/node-server";
+import { getRun } from "workflow/api";
 import { app } from "./app";
 import { backend, team } from "./lib/board";
 import { pool } from "./lib/db";
@@ -16,6 +17,13 @@ try {
   );
   process.exit(1);
 }
+
+const { data } = await world.runs.list({
+  status: "running",
+  resolveData: "none",
+  pagination: { limit: 1000 },
+});
+for (const run of data) await getRun(run.runId).cancel();
 
 await team.createChannel("general");
 

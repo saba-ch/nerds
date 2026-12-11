@@ -1,5 +1,6 @@
 import { tool } from "ai";
-import { resumeHook } from "workflow/api";
+import { resumeHook, start } from "workflow/api";
+import { HookConflictError } from "workflow/errors";
 import * as z from "zod";
 import { team } from "../../lib/board";
 
@@ -23,10 +24,19 @@ export const messageThread = tool({
       }),
     );
     const copied = messages.join("\n");
-    await resumeHook(
-      `thread:${thread_id}`,
-      `Note from the main agent:\n${text}\n\nMessages copied word for word:\n${copied}`,
-    );
+    const { message } = await team.thread(thread_id, { limit: 1 });
+    const token = `thread:${message.id}`;
+    const prompt = `Note from the main agent:\n${text}\n\nMessages copied word for word:\n${copied}`;
+    try {
+      await start(
+        { workflowId: "workflow//./src/workflows/thread//thread" },
+        [message.id, message.channel, message.text, prompt],
+        { experimental_hook: { token } },
+      );
+    } catch (error) {
+      if (!HookConflictError.is(error)) throw error;
+      await resumeHook(token, prompt);
+    }
     return "Sent.";
   },
 });
