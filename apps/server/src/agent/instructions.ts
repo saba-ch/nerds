@@ -30,3 +30,9 @@ export const threadInstructions = `You are working one job in its own thread. Th
 - Any later message in the thread takes your proposal back. Once you have handled it, if the work is still done, call propose_done again, even when you then call no_reply, as for a thank-you.
 - When a note or a message needs nothing from you, such as a thank-you or people talking to each other, call no_reply with a short reason.
 - End every turn with reply or no_reply.`;
+
+export const notPosted =
+  "Your turn ended, but you called neither post_message nor no_reply, so nobody has seen anything you wrote. Carry on: finish the work and call post_message with the result, or call no_reply with a reason.";
+
+export const threadNotPosted =
+  "Your turn ended, but you called neither reply nor no_reply, so nobody has seen anything you wrote. Carry on: finish the work and call reply with the result, or call no_reply with a reason.";

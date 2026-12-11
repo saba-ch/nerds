@@ -4,7 +4,7 @@ import { createPi } from "@ai-sdk/harness-pi";
 import { db } from "../lib/db";
 import { agentEvent } from "../lib/db/schema";
 import { env } from "../lib/env";
-import { threadInstructions } from "./instructions";
+import { threadInstructions, threadNotPosted } from "./instructions";
 import { createNetworkSandboxSession } from "./sandbox";
 import { noReply } from "./tools/no-reply";
 import { proposeDone } from "./tools/propose-done";
@@ -47,10 +47,31 @@ export async function threadAgent(
     resumeFrom,
     sandboxSession,
   });
-  const result = await harnessAgent.stream({ session, prompt, abortSignal });
+  const silent = new AbortController();
   const errors = [];
-  for await (const part of result.stream) {
-    if (part.type === "error") errors.push(part.error);
+  const ended = [];
+  for (const text of [prompt, threadNotPosted, threadNotPosted]) {
+    if (ended.length > 0 || errors.length > 0 || abortSignal.aborted) break;
+    if (text === threadNotPosted)
+      await db.insert(agentEvent).values({
+        sessionId: `thread:${thread}`,
+        content: [{ type: "text", text }],
+      });
+    const result = await harnessAgent.stream({
+      session,
+      prompt: text,
+      abortSignal: AbortSignal.any([abortSignal, silent.signal]),
+    });
+    for await (const part of result.stream) {
+      if (part.type === "error") errors.push(part.error);
+      if (
+        part.type === "tool-result" &&
+        (part.toolName === "reply" || part.toolName === "no_reply")
+      )
+        ended.push(part.toolName);
+      if (part.type === "tool-result" && part.toolName === "no_reply")
+        silent.abort();
+    }
   }
   const resumeState = await session.detach();
   await sandboxSession.stop();
